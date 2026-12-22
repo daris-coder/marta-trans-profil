@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
@@ -29,6 +30,18 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- Deteksi rute sejak awal agar halaman Katalog langsung tampil tanpa kedipan halaman Profil -->
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('halaman') === 'armada' || window.location.hash === '#katalog-armada') {
+          document.documentElement.classList.add('is-catalog-route');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <style>
     :root {
       color-scheme: dark;
@@ -40,10 +53,35 @@
       color: #fafafa;
     }
 
-    body.catalog-mode {
+    body.catalog-mode,
+    html.is-catalog-route body {
       color-scheme: light;
       background-color: #f8fafc;
       color: #0f172a;
+    }
+
+    /* Pastikan tampilan halaman langsung sesuai rute sebelum skrip utama selesai berjalan */
+    html.is-catalog-route #view-profile {
+      display: none !important;
+    }
+
+    html.is-catalog-route #view-catalog {
+      display: block !important;
+    }
+
+    /* Indikator loading tipis saat berpindah antar halaman */
+    @keyframes pageLoaderSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    #page-transition-loader.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #page-transition-loader .loader-bar {
+      animation: pageLoaderSlide 0.85s ease-in-out infinite;
     }
 
     /* Grid arsitektural super halus pada latar gelap */
@@ -103,6 +141,20 @@
 </head>
 <body class="min-h-screen bg-zinc-950 text-zinc-50 antialiased selection:bg-white selection:text-zinc-950 overflow-x-hidden">
 
+  <!-- Indikator loading halus saat membuka halaman Katalog Armada -->
+  <div
+    id="page-transition-loader"
+    aria-hidden="true"
+    class="fixed inset-0 z-[70] bg-zinc-950/65 backdrop-blur-xs flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+  >
+    <div class="fixed top-0 inset-x-0 h-1 bg-zinc-900 overflow-hidden">
+      <div class="loader-bar h-full w-2/5 bg-gradient-to-r from-emerald-500 via-emerald-300 to-white rounded-full"></div>
+    </div>
+    <div class="px-5 py-2.5 rounded-full bg-zinc-900/95 border border-zinc-800 text-xs font-mono tracking-[0.16em] uppercase text-zinc-200 shadow-2xl">
+      Memuat Halaman...
+    </div>
+  </div>
+
   <!-- ==================== HALAMAN 1: PROFIL PERUSAHAAN ==================== -->
   <div id="view-profile">
 
@@ -137,9 +189,9 @@
           <span class="text-zinc-600 font-mono text-[11px]">01</span>
           <span>Tentang</span>
         </a>
-        <a href="#armada" data-nav-section="armada" class="nav-chapter text-zinc-400 hover:text-white transition-colors py-2 flex items-center gap-1.5">
+        <a href="?halaman=armada" data-open-catalog="true" class="nav-chapter text-zinc-400 hover:text-white transition-colors py-2 flex items-center gap-1.5">
           <span class="text-zinc-600 font-mono text-[11px]">02</span>
-          <span>Armada</span>
+          <span>Katalog Armada</span>
         </a>
         <a href="#kontak" data-nav-section="kontak" class="nav-chapter text-zinc-400 hover:text-white transition-colors py-2 flex items-center gap-1.5">
           <span class="text-zinc-600 font-mono text-[11px]">03</span>
@@ -183,9 +235,9 @@
           <span class="flex items-center gap-3"><span class="text-xs font-mono text-zinc-500">01</span> Tentang Perusahaan</span>
           <span class="text-zinc-500">→</span>
         </a>
-        <a href="#armada" class="mobile-nav-item py-3.5 flex items-center justify-between text-sm font-medium text-zinc-200 hover:text-white">
+        <a href="?halaman=armada" data-open-catalog="true" class="mobile-nav-item py-3.5 flex items-center justify-between text-sm font-medium text-zinc-200 hover:text-white">
           <span class="flex items-center gap-3"><span class="text-xs font-mono text-zinc-500">02</span> Katalog Armada</span>
-          <span class="text-zinc-500">→</span>
+          <span class="text-emerald-400">↗</span>
         </a>
         <a href="#kontak" class="mobile-nav-item py-3.5 flex items-center justify-between text-sm font-medium text-zinc-200 hover:text-white">
           <span class="flex items-center gap-3"><span class="text-xs font-mono text-zinc-500">03</span> Kontak &amp; WhatsApp</span>
@@ -255,9 +307,9 @@
             <span class="text-[11px] font-mono tracking-widest text-zinc-500 group-hover:text-emerald-400 transition-colors">01</span>
             <span class="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">Tentang Perusahaan</span>
           </a>
-          <a href="#armada" class="group flex flex-col gap-1 py-1">
+          <a href="?halaman=armada" data-open-catalog="true" class="group flex flex-col gap-1 py-1">
             <span class="text-[11px] font-mono tracking-widest text-zinc-500 group-hover:text-emerald-400 transition-colors">02</span>
-            <span class="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">Katalog Armada</span>
+            <span class="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">Katalog Armada ↗</span>
           </a>
           <a href="#kontak" class="group flex flex-col gap-1 py-1">
             <span class="text-[11px] font-mono tracking-widest text-zinc-500 group-hover:text-emerald-400 transition-colors">03</span>
@@ -474,10 +526,6 @@
             <p class="text-xs font-mono uppercase tracking-[0.16em] text-zinc-500">
               Mobil Keluarga • City Car • Minibus • Mobil Eksekutif
             </p>
-            </div>
-            <p class="text-xs font-mono uppercase tracking-[0.16em] text-zinc-500">
-              MPV Keluarga • City Car • Minibus • MPV Eksekutif
-            </p>
           </div>
 
           <div class="py-10 md:pl-10 flex flex-col justify-between gap-6">
@@ -514,7 +562,8 @@
 
           <a
             id="open-catalog-btn"
-            href="#katalog-armada"
+            href="?halaman=armada"
+            data-open-catalog="true"
             class="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-emerald-400 text-zinc-950 font-semibold text-sm sm:text-base px-7 py-4 rounded-full transition-all duration-200 active:scale-[0.98] shrink-0"
           >
             <span>Lihat Katalog Armada</span>
@@ -1371,596 +1420,89 @@
 
         const viewProfile = document.getElementById('view-profile');
         const viewCatalog = document.getElementById('view-catalog');
+        const pageLoader = document.getElementById('page-transition-loader');
+
+        // Deteksi apakah dibuka langsung di browser web (Vercel/domain) agar bisa memuat halaman sungguhan
+        const canUseRealPageLoad =
+          window.self === window.top &&
+          (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+
+        function showPageLoader() {
+          if (pageLoader) pageLoader.classList.add('is-active');
+        }
+
+        function hidePageLoader() {
+          if (pageLoader) pageLoader.classList.remove('is-active');
+        }
 
         function isCatalogActive() {
-          return window.location.hash === '#katalog-armada';
+          const params = new URLSearchParams(window.location.search);
+          return params.get('halaman') === 'armada' || window.location.hash === '#katalog-armada';
         }
 
         function handleScroll() {
-          if (isCatalogActive()) return;
-
-          const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-          const docHeight =
-            (document.documentElement.scrollHeight || 0) -
-            (window.innerHeight || document.documentElement.clientHeight || 0);
-          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-
-          if (progressBar) {
-            progressBar.style.width = pct.toFixed(2) + '%';
-          }
-
-          if (floatingCtaBtn) {
-            const showFloating = scrollTop > 280;
-            floatingCtaBtn.classList.toggle('opacity-0', !showFloating);
-            floatingCtaBtn.classList.toggle('translate-y-4', !showFloating);
-            floatingCtaBtn.classList.toggle('pointer-events-none', !showFloating);
-          }
-
-          // Tandai bab navigasi yang sedang dibaca
-          let activeId = '';
-          const markerY = scrollTop + 180;
-          sections.forEach(function (sec) {
-            if (sec.offsetTop <= markerY) {
-              activeId = sec.id;
-            }
-          });
-
-          navChapters.forEach(function (link) {
-            const isActive = link.getAttribute('data-nav-section') === activeId;
-            link.classList.toggle('text-white', isActive);
-            link.classList.toggle('text-zinc-400', !isActive);
-          });
-
-          updateManifestoHighlight();
-          revealVisibleElements();
-        }
-
-        let scrollTicking = false;
-        window.addEventListener(
-          'scroll',
-          function () {
-            if (!scrollTicking) {
-              scrollTicking = true;
-              window.requestAnimationFrame(function () {
-                handleScroll();
-                scrollTicking = false;
-              });
-            }
-          },
-          { passive: true }
-        );
-
-        window.addEventListener('resize', handleScroll, { passive: true });
-
-        /**
-         * 8. RENDER VISUAL STUDIO KENDARAAN (SVG BERLATAR PUTIH ATAU FOTO ASLI)
-         */
-        function buildVehicleVisualHtml(vehicle) {
-          if (vehicle.imageUrl) {
-            return (
-              '<img src="' +
-              vehicle.imageUrl +
-              '" alt="' +
-              vehicle.name +
-              '" class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" loading="lazy" />'
-            );
-          }
-
-          const accent = vehicle.colorAccent || '#1e293b';
-          const gradBody = 'body-' + vehicle.id;
-          const gradGlass = 'glass-' + vehicle.id;
-
-          if (vehicle.shape === 'boxy') {
-            return (
-              '<svg viewBox="0 0 320 170" class="w-full h-full max-w-[260px]" aria-hidden="true">' +
-              '<defs>' +
-              '<linearGradient id="' + gradBody + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>' +
-              '<linearGradient id="' + gradGlass + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>' +
-              '</defs>' +
-              '<ellipse cx="160" cy="143" rx="122" ry="11" fill="#0f172a" opacity="0.1"/>' +
-              '<path d="M46 125 L46 66 C46 53 55 46 69 46 L214 46 C228 46 239 53 246 66 L263 88 C272 92 278 99 278 110 L278 124 C278 130 273 133 266 133 L58 133 C50 133 46 130 46 125 Z" fill="url(#' + gradBody + ')" stroke="#94a3b8" stroke-width="1.6"/>' +
-              '<path d="M126 50 L126 129 M192 50 L192 129 M64 95 L254 95" stroke="#cbd5e1" stroke-width="1.2"/>' +
-              '<path d="M62 56 L118 56 L118 86 L58 86 Z M132 56 L186 56 L186 86 L132 86 Z M198 56 L225 56 C232 56 237 61 244 74 L250 86 L198 86 Z" fill="url(#' + gradGlass + ')"/>' +
-              '<path d="M265 98 L277 101 L277 112 L263 111 Z" fill="#fef08a" stroke="#eab308" stroke-width="1"/>' +
-              '<rect x="46" y="96" width="8" height="18" rx="2" fill="#ef4444"/>' +
-              '<circle cx="96" cy="130" r="20" fill="#1e293b"/><circle cx="96" cy="130" r="11" fill="#e2e8f0"/><circle cx="96" cy="130" r="4" fill="#64748b"/>' +
-              '<circle cx="232" cy="130" r="20" fill="#1e293b"/><circle cx="232" cy="130" r="11" fill="#e2e8f0"/><circle cx="232" cy="130" r="4" fill="#64748b"/>' +
-              '</svg>'
-            );
-          }
-
-          if (vehicle.shape === 'hatchback') {
-            return (
-              '<svg viewBox="0 0 320 170" class="w-full h-full max-w-[255px]" aria-hidden="true">' +
-              '<defs>' +
-              '<linearGradient id="' + gradBody + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="65%" stop-color="#dc2626"/><stop offset="100%" stop-color="#991b1b"/></linearGradient>' +
-              '<linearGradient id="' + gradGlass + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>' +
-              '</defs>' +
-              '<ellipse cx="160" cy="142" rx="112" ry="10" fill="#0f172a" opacity="0.1"/>' +
-              '<path d="M58 124 L62 96 L82 64 C90 54 102 51 118 51 L178 51 C198 51 214 60 228 79 L262 90 C271 94 275 101 275 112 L275 124 C275 129 270 132 262 132 L68 132 C61 132 58 129 58 124 Z" fill="url(#' + gradBody + ')"/>' +
-              '<path d="M84 93 Q165 86 258 98" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.5" fill="none"/>' +
-              '<path d="M90 66 C96 59 105 58 117 58 L149 58 L149 85 L78 85 Z M157 58 L178 58 C193 58 205 65 218 85 L157 85 Z" fill="url(#' + gradGlass + ')"/>' +
-              '<path d="M254 98 L273 102 L272 112 L250 110 Z" fill="#fef9c3"/>' +
-              '<path d="M60 94 L71 94 L68 109 L59 108 Z" fill="#fecaca"/>' +
-              '<circle cx="104" cy="129" r="19" fill="#0f172a"/><circle cx="104" cy="129" r="11" fill="#e2e8f0"/><circle cx="104" cy="129" r="4" fill="#334155"/>' +
-              '<circle cx="228" cy="129" r="19" fill="#0f172a"/><circle cx="228" cy="129" r="11" fill="#e2e8f0"/><circle cx="228" cy="129" r="4" fill="#334155"/>' +
-              '</svg>'
-            );
-          }
-
-          if (vehicle.shape === 'suv') {
-            return (
-              '<svg viewBox="0 0 320 170" class="w-full h-full max-w-[265px]" aria-hidden="true">' +
-              '<defs><linearGradient id="' + gradBody + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>' +
-              '<ellipse cx="160" cy="144" rx="128" ry="11" fill="#0f172a" opacity="0.12"/>' +
-              '<path d="M38 124 L42 86 L58 56 C65 48 76 46 92 46 L192 46 C210 46 226 56 240 76 L274 87 C282 91 286 98 286 110 L286 123 C286 129 281 132 274 132 L48 132 C41 132 38 129 38 124 Z" fill="url(#' + gradBody + ')"/>' +
-              '<path d="M52 91 Q165 83 272 95" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="2" fill="none"/>' +
-              '<path d="M66 60 C72 54 81 53 94 53 L125 53 L125 82 L55 82 Z M133 53 L184 53 L184 82 L133 82 Z M192 53 L199 53 C211 53 221 61 232 82 L192 82 Z" fill="#64748b" opacity="0.45"/>' +
-              '<path d="M266 96 L284 100 L283 110 L262 108 Z" fill="#fef08a"/>' +
-              '<rect x="40" y="92" width="11" height="14" rx="2" fill="#ef4444"/>' +
-              '<circle cx="94" cy="130" r="21" fill="#020617"/><circle cx="94" cy="130" r="12" fill="#cbd5e1"/><circle cx="94" cy="130" r="4.5" fill="#1e293b"/>' +
-              '<circle cx="238" cy="130" r="21" fill="#020617"/><circle cx="238" cy="130" r="12" fill="#cbd5e1"/><circle cx="238" cy="130" r="4.5" fill="#1e293b"/>' +
-              '</svg>'
-            );
-          }
-
-          if (vehicle.shape === 'scooter' || vehicle.shape === 'vario' || vehicle.shape === 'maxi') {
-            const isMaxi = vehicle.shape === 'maxi';
-            const isVario = vehicle.shape === 'vario';
-            const bodyMain =
-              vehicle.id === 'honda-scoopy' ? '#d97706' : isMaxi ? '#0f172a' : isVario ? '#1e293b' : '#334155';
-            const rOuter = isMaxi ? 23 : 20;
-            const rInner = isMaxi ? 13 : 11;
-            const bodyPath = isMaxi
-              ? 'M68 86 C76 74 102 72 134 78 L156 106 L186 106 L196 62 L214 68 C222 76 226 94 222 108 L194 122 L124 122 L76 104 Z'
-              : 'M72 86 C82 76 108 75 136 82 L152 110 L182 110 L194 64 L208 70 C216 78 218 94 214 108 L188 120 L122 120 L78 102 Z';
-            const seatPath = isMaxi
-              ? 'M78 79 C96 72 124 72 148 84 L144 92 L78 86 Z'
-              : 'M82 81 C100 75 124 76 144 84 L140 90 L82 86 Z';
-
-            return (
-              '<svg viewBox="0 0 300 170" class="w-full h-full max-w-[230px]" aria-hidden="true">' +
-              '<ellipse cx="150" cy="144" rx="92" ry="10" fill="#0f172a" opacity="0.1"/>' +
-              '<circle cx="92" cy="122" r="' + rOuter + '" fill="#0f172a"/><circle cx="92" cy="122" r="' + rInner + '" fill="#cbd5e1"/><circle cx="92" cy="122" r="4" fill="#334155"/>' +
-              '<circle cx="212" cy="122" r="' + rOuter + '" fill="#0f172a"/><circle cx="212" cy="122" r="' + rInner + '" fill="#cbd5e1"/><circle cx="212" cy="122" r="4" fill="#334155"/>' +
-              '<path d="M90 120 L138 114 L140 125 L92 128 Z" fill="#475569"/>' +
-              '<path d="M192 64 L212 122" stroke="#64748b" stroke-width="5.5" stroke-linecap="round"/>' +
-              '<path d="' + bodyPath + '" fill="' + bodyMain + '"/>' +
-              (isMaxi ? '<path d="M194 62 C202 44 212 36 220 38 L216 64 Z" fill="#334155" opacity="0.6"/>' : '') +
-              '<path d="' + seatPath + '" fill="#020617"/>' +
-              '<path d="M192 64 L184 54 L198 52" stroke="#1e293b" stroke-width="4" stroke-linecap="round" fill="none"/>' +
-              '<path d="M186 54 L179 42" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>' +
-              '<ellipse cx="176" cy="40" rx="6" ry="3.5" fill="#1e293b"/>' +
-              '<path d="M210 78 L221 82 L218 92 L207 88 Z" fill="#fef08a"/>' +
-              '<path d="M72 86 L80 88 L78 96 L70 94 Z" fill="#ef4444"/>' +
-              '</svg>'
-            );
-          }
-
-          return (
-            '<svg viewBox="0 0 320 170" class="w-full h-full max-w-[265px]" aria-hidden="true">' +
-            '<defs>' +
-            '<linearGradient id="' + gradBody + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>' +
-            '<linearGradient id="' + gradGlass + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>' +
-            '</defs>' +
-            '<ellipse cx="160" cy="143" rx="124" ry="10.5" fill="#0f172a" opacity="0.1"/>' +
-            '<path d="M44 124 L47 90 L66 60 C74 51 86 48 102 48 L194 48 C212 48 228 58 242 78 L272 88 C280 92 284 99 284 111 L284 123 C284 129 279 132 272 132 L54 132 C47 132 44 129 44 124 Z" fill="url(#' + gradBody + ')" stroke="#94a3b8" stroke-width="1.5"/>' +
-            '<path d="M62 93 Q168 85 266 96" stroke="' + accent + '" stroke-opacity="0.28" stroke-width="2.5" fill="none"/>' +
-            '<path d="M73 62 C79 56 88 55 100 55 L130 55 L130 83 L63 83 Z M138 55 L186 55 L186 83 L138 83 Z M194 55 L200 55 C212 55 222 63 233 83 L194 83 Z" fill="url(#' + gradGlass + ')"/>' +
-            '<path d="M264 96 L282 100 L281 110 L260 108 Z" fill="#fef08a" stroke="#eab308" stroke-width="0.9"/>' +
-            '<path d="M46 92 L58 92 L56 106 L45 105 Z" fill="#ef4444"/>' +
-            '<circle cx="96" cy="130" r="20" fill="#0f172a"/><circle cx="96" cy="130" r="11.5" fill="#e2e8f0"/><circle cx="96" cy="130" r="4" fill="#475569"/>' +
-            '<circle cx="236" cy="130" r="20" fill="#0f172a"/><circle cx="236" cy="130" r="11.5" fill="#e2e8f0"/><circle cx="236" cy="130" r="4" fill="#475569"/>' +
-            '</svg>'
-          );
-        }
-
-        /**
-         * 9. LOGIKA KATALOG ARMADA (FILTER, PENCARIAN, DETAIL & PESAN CEPAT WA)
-         */
-        let activeFilter = 'semua';
-        let activeSearch = '';
-        let currentDetailVehicle = null;
-        let activeChatJenis = 'Mobil';
-        let activeChatLayanan = 'Lepas Kunci';
-
-        const catalogGrid = document.getElementById('catalog-grid');
-        const catalogEmpty = document.getElementById('catalog-empty');
-        const catalogSearchForm = document.getElementById('catalog-search-form');
-        const catalogSearchInput = document.getElementById('catalog-search-input');
-        const catalogSearchClear = document.getElementById('catalog-search-clear');
-        const catalogTabs = document.querySelectorAll('.catalog-tab');
-
-        const detailModal = document.getElementById('vehicle-detail-modal');
-        const detailCard = document.getElementById('vehicle-detail-card');
-        const detailCloseBtn = document.getElementById('detail-close-btn');
-        const detailBookBtn = document.getElementById('detail-book-btn');
-
-        const chatModal = document.getElementById('quick-chat-modal');
-        const chatCard = document.getElementById('quick-chat-card');
-        const chatCloseBtn = document.getElementById('chat-close-btn');
-        const chatForm = document.getElementById('quick-chat-form');
-        const chatUnitSelect = document.getElementById('chat-unit');
-        const chatLayananGroup = document.getElementById('chat-layanan-group');
-        const chatJenisBtns = document.querySelectorAll('.chat-jenis-btn');
-
-        // Hitung jumlah unit per kategori
-        const countSemuaEl = document.getElementById('count-semua');
-        const countMobilEl = document.getElementById('count-mobil');
-        const countMotorEl = document.getElementById('count-motor');
-        if (countSemuaEl) countSemuaEl.textContent = String(FLEET_DATA.length);
-        if (countMobilEl) countMobilEl.textContent = String(FLEET_DATA.filter(function (v) { return v.type === 'mobil'; }).length);
-        if (countMotorEl) countMotorEl.textContent = String(FLEET_DATA.filter(function (v) { return v.type === 'motor'; }).length);
-
-        function updateModalBodyLock() {
-          const anyOpen =
-            (detailModal && !detailModal.classList.contains('hidden')) ||
-            (chatModal && !chatModal.classList.contains('hidden'));
-          document.body.style.overflow = anyOpen ? 'hidden' : '';
-        }
-
-        function closeDetailModal() {
-          if (detailModal) detailModal.classList.add('hidden');
-          currentDetailVehicle = null;
-          updateModalBodyLock();
-        }
-
-        function closeChatModal() {
-          if (chatModal) chatModal.classList.add('hidden');
-          updateModalBodyLock();
-        }
-
-        function openDetailModal(vehicle) {
-          if (!detailModal || !vehicle) return;
-          currentDetailVehicle = vehicle;
-
-          const visualEl = document.getElementById('detail-visual');
-          if (visualEl) visualEl.innerHTML = buildVehicleVisualHtml(vehicle);
-
-          document.getElementById('detail-category').textContent = vehicle.category;
-          document.getElementById('detail-highlight').textContent = vehicle.highlight;
-          document.getElementById('detail-name').textContent = vehicle.name;
-          document.getElementById('detail-desc').textContent = vehicle.description;
-          document.getElementById('detail-capacity').textContent = vehicle.capacity;
-          document.getElementById('detail-transmission').textContent = vehicle.transmission;
-
-          const featuresEl = document.getElementById('detail-features');
-          if (featuresEl) {
-            featuresEl.innerHTML = '';
-            vehicle.features.forEach(function (feat) {
-              const row = document.createElement('div');
-              row.className = 'flex items-center gap-2 text-sm text-slate-700';
-              row.innerHTML =
-                '<svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>' +
-                '<span>' + feat + '</span>';
-              featuresEl.appendChild(row);
-            });
-          }
-
-          detailModal.classList.remove('hidden');
-          updateModalBodyLock();
-        }
-
-        function syncChatFormOptions(preferredUnitName) {
-          chatJenisBtns.forEach(function (btn) {
-            const active = btn.getAttribute('data-chat-jenis') === activeChatJenis;
-            btn.className =
-              'chat-jenis-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition-all ' +
-              (active
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50');
-          });
-
-          if (chatUnitSelect) {
-            chatUnitSelect.innerHTML = '';
-            const defaultOpt = document.createElement('option');
-            defaultOpt.value = 'Bebas / Minta Rekomendasi Admin';
-            defaultOpt.textContent = 'Bebas / Minta Rekomendasi Admin';
-            chatUnitSelect.appendChild(defaultOpt);
-
-            const matching = FLEET_DATA.filter(function (v) {
-              return v.type === activeChatJenis.toLowerCase();
-            });
-            matching.forEach(function (v) {
-              const opt = document.createElement('option');
-              opt.value = v.name;
-              opt.textContent = v.name + ' (' + v.category + ')';
-              chatUnitSelect.appendChild(opt);
-            });
-
-            if (preferredUnitName) {
-              chatUnitSelect.value = preferredUnitName;
-            } else if (matching.length > 0) {
-              chatUnitSelect.value = matching[0].name;
-            }
-          }
-
-          const options =
-            activeChatJenis === 'Mobil'
-              ? ['Lepas Kunci', 'Dengan Sopir']
-              : ['Sewa Harian', 'Sewa Mingguan'];
-          if (options.indexOf(activeChatLayanan) === -1) {
-            activeChatLayanan = options[0];
-          }
-
-          if (chatLayananGroup) {
-            chatLayananGroup.innerHTML = '';
-            options.forEach(function (opsi) {
-              const btn = document.createElement('button');
-              btn.type = 'button';
-              const isSelected = opsi === activeChatLayanan;
-              btn.className =
-                'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all ' +
-                (isSelected
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-500'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50');
-              btn.textContent = opsi;
-              btn.addEventListener('click', function () {
-                activeChatLayanan = opsi;
-                syncChatFormOptions(chatUnitSelect ? chatUnitSelect.value : '');
-              });
-              chatLayananGroup.appendChild(btn);
-            });
-          }
-        }
-
-        function openChatModal(vehicle) {
-          closeDetailModal();
-          if (vehicle) {
-            activeChatJenis = vehicle.type === 'mobil' ? 'Mobil' : 'Motor';
-            activeChatLayanan = vehicle.type === 'mobil' ? 'Lepas Kunci' : 'Sewa Harian';
-            syncChatFormOptions(vehicle.name);
-          } else {
-            syncChatFormOptions();
-          }
-          if (chatModal) chatModal.classList.remove('hidden');
-          updateModalBodyLock();
-        }
-
-        function renderCatalog() {
-          if (!catalogGrid || !catalogEmpty) return;
-
-          const kw = activeSearch.trim().toLowerCase();
-          const filtered = FLEET_DATA.filter(function (item) {
-            const matchTab = activeFilter === 'semua' || item.type === activeFilter;
-            const matchKw =
-              !kw ||
-              item.name.toLowerCase().includes(kw) ||
-              item.category.toLowerCase().includes(kw) ||
-              item.highlight.toLowerCase().includes(kw);
-            return matchTab && matchKw;
-          });
-
-          catalogGrid.innerHTML = '';
-          if (filtered.length === 0) {
-            catalogEmpty.classList.remove('hidden');
-            return;
-          }
-          catalogEmpty.classList.add('hidden');
-
-          filtered.forEach(function (vehicle) {
-            const card = document.createElement('article');
-            card.className =
-              'group bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:shadow-slate-900/5 hover:border-emerald-300/80 transition-all duration-300 flex flex-col';
-
-            card.innerHTML =
-              '<div class="js-open-detail relative cursor-pointer border-b border-slate-100 bg-white">' +
-                '<div class="absolute top-3.5 left-3.5 z-10">' +
-                  '<span class="inline-flex items-center text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80">' +
-                    vehicle.category +
-                  '</span>' +
-                '</div>' +
-                '<span class="absolute top-3.5 right-3.5 z-10 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">' +
-                  vehicle.highlight +
-                '</span>' +
-                '<div class="w-full h-48 px-5 py-4 flex items-center justify-center relative overflow-hidden">' +
-                  '<div class="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-500 ease-out group-hover:scale-105">' +
-                    buildVehicleVisualHtml(vehicle) +
-                  '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="p-5 flex-1 flex flex-col">' +
-                '<div class="mb-3">' +
-                  '<h2 class="js-open-detail text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors cursor-pointer">' +
-                    vehicle.name +
-                  '</h2>' +
-                  '<p class="text-sm text-slate-500 line-clamp-2 mt-1 leading-relaxed">' +
-                    vehicle.description +
-                  '</p>' +
-                '</div>' +
-                '<div class="flex flex-wrap items-center gap-2 mb-5 text-xs font-medium text-slate-600">' +
-                  '<span class="inline-flex items-center bg-slate-50 border border-slate-200/70 px-2.5 py-1.5 rounded-lg">' +
-                    vehicle.capacity +
-                  '</span>' +
-                  '<span class="inline-flex items-center bg-slate-50 border border-slate-200/70 px-2.5 py-1.5 rounded-lg">' +
-                    vehicle.transmission +
-                  '</span>' +
-                '</div>' +
-                '<div class="mt-auto grid grid-cols-5 gap-2">' +
-                  '<button type="button" class="js-open-detail col-span-2 py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors">Detail</button>' +
-                  '<button type="button" class="js-open-book col-span-3 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-all">Pesan Unit</button>' +
-                '</div>' +
-              '</div>';
-
-            card.querySelectorAll('.js-open-detail').forEach(function (trigger) {
-              trigger.addEventListener('click', function () {
-                openDetailModal(vehicle);
-              });
-            });
-
-            const bookBtn = card.querySelector('.js-open-book');
-            if (bookBtn) {
-              bookBtn.addEventListener('click', function () {
-                openChatModal(vehicle);
-              });
-            }
-
-            catalogGrid.appendChild(card);
-          });
-        }
-
-        function updateFilterTabStyles() {
-          catalogTabs.forEach(function (tab) {
-            const isSelected = tab.getAttribute('data-filter') === activeFilter;
-            const badge = tab.querySelector('span[id^="count-"]');
-            tab.className =
-              'catalog-tab flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ' +
-              (isSelected
-                ? 'bg-slate-900 text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70');
-            if (badge) {
-              badge.className =
-                'text-xs px-2 py-0.5 rounded-full ' +
-                (isSelected
-                  ? 'bg-emerald-500 text-slate-950 font-bold'
-                  : 'bg-slate-300/80 text-slate-700 font-semibold');
-            }
-          });
-        }
-
-        catalogTabs.forEach(function (tab) {
-          tab.addEventListener('click', function () {
-            activeFilter = tab.getAttribute('data-filter') || 'semua';
-            updateFilterTabStyles();
-            renderCatalog();
-          });
-        });
-
-        if (catalogSearchForm && catalogSearchInput) {
-          catalogSearchForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            catalogSearchInput.blur();
-          });
-
-          catalogSearchInput.addEventListener('input', function () {
-            activeSearch = catalogSearchInput.value;
-            if (catalogSearchClear) {
-              catalogSearchClear.classList.toggle('hidden', !activeSearch);
-            }
-            renderCatalog();
-          });
-        }
-
-        if (catalogSearchClear && catalogSearchInput) {
-          catalogSearchClear.addEventListener('click', function () {
-            activeSearch = '';
-            catalogSearchInput.value = '';
-            catalogSearchClear.classList.add('hidden');
-            renderCatalog();
-          });
-        }
-
-        const resetFilterBtn = document.getElementById('catalog-reset-filter');
-        if (resetFilterBtn) {
-          resetFilterBtn.addEventListener('click', function () {
-            activeFilter = 'semua';
-            activeSearch = '';
-            if (catalogSearchInput) catalogSearchInput.value = '';
-            if (catalogSearchClear) catalogSearchClear.classList.add('hidden');
-            updateFilterTabStyles();
-            renderCatalog();
-          });
-        }
-
-        if (detailCloseBtn) detailCloseBtn.addEventListener('click', closeDetailModal);
-        if (detailModal) {
-          detailModal.addEventListener('click', function (e) {
-            if (e.target === detailModal) closeDetailModal();
-          });
-        }
-        if (detailCard) {
-          detailCard.addEventListener('click', function (e) {
-            e.stopPropagation();
-          });
-        }
-        if (detailBookBtn) {
-          detailBookBtn.addEventListener('click', function () {
-            if (currentDetailVehicle) openChatModal(currentDetailVehicle);
-          });
-        }
-
-        chatJenisBtns.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            activeChatJenis = btn.getAttribute('data-chat-jenis') || 'Mobil';
-            activeChatLayanan = activeChatJenis === 'Mobil' ? 'Lepas Kunci' : 'Sewa Harian';
-            syncChatFormOptions();
-          });
-        });
-
-        if (chatCloseBtn) chatCloseBtn.addEventListener('click', closeChatModal);
-        if (chatModal) {
-          chatModal.addEventListener('click', function (e) {
-            if (e.target === chatModal) closeChatModal();
-          });
-        }
-        if (chatCard) {
-          chatCard.addEventListener('click', function (e) {
-            e.stopPropagation();
-          });
-        }
-
-        const catalogOpenChatBtn = document.getElementById('catalog-open-chat-btn');
-        if (catalogOpenChatBtn) {
-          catalogOpenChatBtn.addEventListener('click', function () {
-            openChatModal(null);
-          });
-        }
-
-        const catalogFloatingChatBtn = document.getElementById('catalog-floating-chat-btn');
-        if (catalogFloatingChatBtn) {
-          catalogFloatingChatBtn.addEventListener('click', function () {
-            openChatModal(null);
-          });
-        }
-
-        if (chatForm) {
-          chatForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const nama = (document.getElementById('chat-nama').value || '').trim();
-            const unit = chatUnitSelect ? chatUnitSelect.value : '-';
-            const catatan = (document.getElementById('chat-catatan').value || '').trim();
-
-            const lines = [
-              'Halo admin *' + COMPANY_CONFIG.name + '*, saya ingin menanyakan info sewa kendaraan:',
-              '',
-              '• *Nama:* ' + (nama || '-'),
-              '• *Kategori:* ' + activeChatJenis,
-              '• *Unit Diminati:* ' + unit,
-              '• *Pilihan Layanan:* ' + activeChatLayanan,
-            ];
-            if (catatan) {
-              lines.push('• *Rencana Jadwal / Catatan:* ' + catatan);
-            }
-            lines.push('', 'Mohon info ketersediaan dan tarifnya ya. Terima kasih.');
-
-            window.open(buildWaUrl(lines.join('\n')), '_blank', 'noopener,noreferrer');
-            closeChatModal();
-          });
-        }
-
+// ... existing code ... -->
         /**
          * 10. ROUTING HALAMAN TERINTEGRASI (PROFIL <-> KATALOG ARMADA)
-         * Memastikan tombol Back di HP kembali mulus ke posisi terakhir di halaman Profil.
+         * Di browser web (Chrome / Vercel), klik Katalog Armada akan memuat URL `?halaman=armada`
+         * layaknya perpindahan halaman penuh sehingga tombol Back Chrome kembali mulus ke Profil.
          */
         let savedProfileScrollY = 0;
         let cameFromProfile = false;
         let wasInCatalog = false;
 
-        const openCatalogBtn = document.getElementById('open-catalog-btn');
-        if (openCatalogBtn) {
-          openCatalogBtn.addEventListener('click', function () {
+        document.querySelectorAll('[data-open-catalog="true"]').forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            setMobileMenu(false);
+
+            if (canUseRealPageLoad) {
+              // Biarkan Chrome melakukan navigasi & loading halaman penuh ke ?halaman=armada
+              showPageLoader();
+              return;
+            }
+
+            // Fallback untuk lingkungan iframe Preview agar tetap terasa seperti pindah halaman
+            e.preventDefault();
             savedProfileScrollY = window.scrollY || document.documentElement.scrollTop || 0;
             cameFromProfile = true;
+            showPageLoader();
+            setTimeout(function () {
+              window.location.hash = '#katalog-armada';
+              hidePageLoader();
+            }, 220);
           });
-        }
+        });
 
         function goBackToProfile() {
-          if (cameFromProfile && window.history.length > 1) {
-            cameFromProfile = false;
-            window.history.back();
-          } else {
-            window.location.hash = '#tentang';
+          if (canUseRealPageLoad) {
+            showPageLoader();
+            let sameOriginReferrer = false;
+            try {
+              sameOriginReferrer =
+                Boolean(document.referrer) &&
+                new URL(document.referrer).origin === window.location.origin;
+            } catch (err) {
+              sameOriginReferrer = false;
+            }
+
+            if (sameOriginReferrer && window.history.length > 1) {
+              window.history.back();
+            } else {
+              window.location.href = window.location.pathname || '/';
+            }
+            return;
           }
+
+          showPageLoader();
+          setTimeout(function () {
+            if (cameFromProfile && window.history.length > 1) {
+              cameFromProfile = false;
+              window.history.back();
+            } else {
+              window.location.hash = '#tentang';
+            }
+            hidePageLoader();
+          }, 180);
         }
 
         const catalogBackBtn = document.getElementById('catalog-back-btn');
@@ -1971,6 +1513,8 @@
 
         function syncRouteView() {
           const catalogNow = isCatalogActive();
+          document.documentElement.classList.toggle('is-catalog-route', catalogNow);
+          hidePageLoader();
 
           if (catalogNow) {
             if (!wasInCatalog && !cameFromProfile) {
@@ -1980,7 +1524,8 @@
             if (viewProfile) viewProfile.classList.add('hidden');
             if (viewCatalog) viewCatalog.classList.remove('hidden');
             document.body.classList.add('catalog-mode');
-            window.scrollTo(0, 0);
+            document.title = 'Katalog Armada — ' + COMPANY_CONFIG.name;
+            window.scrollTo({ top: 0, behavior: 'auto' });
             wasInCatalog = true;
           } else {
             closeDetailModal();
@@ -1988,6 +1533,7 @@
             if (viewCatalog) viewCatalog.classList.add('hidden');
             if (viewProfile) viewProfile.classList.remove('hidden');
             document.body.classList.remove('catalog-mode');
+            document.title = COMPANY_CONFIG.name + ' — Profil Perusahaan & Rental Kendaraan Majalengka';
 
             if (wasInCatalog) {
               wasInCatalog = false;
@@ -1996,13 +1542,15 @@
               if (targetSection) {
                 targetSection.scrollIntoView({ behavior: 'auto', block: 'start' });
               } else {
-                window.scrollTo(0, savedProfileScrollY);
+                window.scrollTo({ top: savedProfileScrollY, behavior: 'auto' });
               }
             }
             handleScroll();
           }
         }
 
+        // Hilangkan indikator loading jika halaman dipulihkan dari cache tombol Back browser
+        window.addEventListener('pageshow', hidePageLoader);
         window.addEventListener('hashchange', syncRouteView);
 
         // Inisialisasi awal katalog dan route
@@ -2019,3 +1567,4 @@
   </script>
 </body>
 </html>
+```
