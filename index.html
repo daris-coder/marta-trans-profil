@@ -1,24 +1,24 @@
+```html
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CV Marta Trans — Profil Perusahaan &amp; Rental Kendaraan Majalengka</title>
-
-  <!-- Meta Deskripsi & Open Graph untuk Pratinjau Link di Status / Chat WhatsApp -->
+  <title>Marta Trans — Rental Mobil & Motor Majalengka</title>
   <meta
     name="description"
-    content="CV Marta Trans — Anggota Buser Rentcar Nasional (BRN). Layanan rental mobil dan motor terpercaya di Kec. Palasah, Kab. Majalengka. Hubungi langsung via WhatsApp."
+    content="Marta Trans — Layanan rental mobil keluarga dan motor terpercaya di Desa Cisambeng, Kec. Palasah, Kab. Majalengka. Anggota resmi Buser Rentcar Nasional (BRN). Garasi buka 24 jam."
   />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="CV Marta Trans — Rental Kendaraan Majalengka" />
+
+  <!-- Meta Open Graph untuk Pratinjau Link WhatsApp -->
+  <meta property="og:title" content="Marta Trans — Rental Mobil & Motor Majalengka" />
   <meta
     property="og:description"
-    content="Profil perusahaan CV Marta Trans, Anggota Buser Rentcar Nasional (BRN) di Kec. Palasah, Kab. Majalengka. Hubungi langsung via WhatsApp untuk info rental."
+    content="Rental mobil keluarga & motor terawat di Desa Cisambeng, Palasah, Majalengka. Anggota resmi BRN sejak 2020. Garasi buka 24 jam."
   />
-  <meta name="theme-color" content="#09090b" />
+  <meta property="og:type" content="website" />
 
-  <!-- Tipografi Inter bergaya Swiss-editorial -->
+  <!-- Font Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -26,118 +26,207 @@
     rel="stylesheet"
   />
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            surface: '#111114',
+          },
+        },
+      },
+    };
+  </script>
 
-  <!-- Deteksi rute sejak awal agar halaman Katalog langsung tampil tanpa kedipan halaman Profil -->
+  <!-- Skrip awal sebelum render: atur mode animasi & cegah scroll melompat -->
   <script>
     (function () {
       try {
+        if ('scrollRestoration' in history) {
+          history.scrollRestoration = 'manual';
+        }
         var params = new URLSearchParams(window.location.search);
-        if (params.get('halaman') === 'armada' || window.location.hash === '#katalog-armada') {
-          document.documentElement.classList.add('is-catalog-route');
+        var isCatalog = params.get('halaman') === 'armada';
+        document.documentElement.classList.add('js-animate');
+        if (!isCatalog) {
+          document.documentElement.classList.add('has-intro');
+          if (!window.location.hash) {
+            window.scrollTo(0, 0);
+          }
         }
       } catch (e) {}
     })();
   </script>
 
   <style>
-    :root {
-      color-scheme: dark;
+    * {
+      box-sizing: border-box;
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #09090b;
       color: #fafafa;
+      overflow-x: hidden;
     }
 
-    body.catalog-mode,
-    html.is-catalog-route body {
-      color-scheme: light;
+    body.catalog-mode {
       background-color: #f8fafc;
       color: #0f172a;
     }
 
-    /* Pastikan tampilan halaman langsung sesuai rute sebelum skrip utama selesai berjalan */
-    html.is-catalog-route #view-profile {
-      display: none !important;
-    }
-
-    html.is-catalog-route #view-catalog {
-      display: block !important;
-    }
-
-    /* Indikator loading tipis saat berpindah antar halaman */
-    @keyframes pageLoaderSlide {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(260%); }
-    }
-
-    #page-transition-loader.is-active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #page-transition-loader .loader-bar {
-      animation: pageLoaderSlide 0.85s ease-in-out infinite;
-    }
-
-    /* Grid arsitektural super halus pada latar gelap */
-    .bg-editorial-grid {
+    /* Latar grid editorial halus ala ronaldcapital.com */
+    .editorial-grid {
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
       background-size: 64px 64px;
     }
 
-    /* Transisi muncul lembut saat scroll */
-    .js-animate .reveal-up {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    /* Garis progres baca di bagian paling atas */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      z-index: 60;
+      transition: width 0.08s linear;
     }
 
-    .js-animate .reveal-up.is-visible {
+    /* Tirai animasi pembuka singkat */
+    #intro-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background-color: #09090b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.72s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.55s ease;
+    }
+
+    #intro-curtain.is-done {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-bar-track {
+      width: 140px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    .intro-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: #10b981;
+      transform-origin: left center;
+      animation: introProgress 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes introProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    /* Animasi masuk elemen Hero setelah tirai terangkat */
+    html.has-intro .hero-anim {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.has-intro.hero-entered .hero-anim {
       opacity: 1;
       transform: translateY(0);
     }
 
-    /* Efek teks manifesto menyala kata demi kata mengikuti scroll */
-    .scroll-word {
-      color: #3f3f46;
-      transition: color 0.28s ease;
+    .hero-delay-1 { transition-delay: 0.04s; }
+    .hero-delay-2 { transition-delay: 0.12s; }
+    .hero-delay-3 { transition-delay: 0.24s; }
+    .hero-delay-4 { transition-delay: 0.34s; }
+
+    /* Efek judul pembuka Hero menyala kata demi kata saat baru masuk web */
+    html.has-intro .hero-word {
+      color: #27272a;
+      transition: color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .scroll-word.is-lit {
+    html.has-intro .hero-word.is-lit {
       color: #fafafa;
     }
 
-    /* Scrollbar minimalis */
-    ::-webkit-scrollbar {
-      width: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #09090b;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #27272a;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3f3f46;
+    html.has-intro .hero-word.hero-word-muted.is-lit {
+      color: #a1a1aa;
     }
 
-    /* Utilitas pembatas baris teks kartu katalog */
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    /* Efek teks manifesto menyala kata demi kata saat scroll */
+    .manifesto-word {
+      color: #3f3f46;
+      transition: color 0.35s ease;
     }
 
-    /* Sembunyikan garis scrollbar horizontal pada bar tab filter */
+    .manifesto-word.is-lit {
+      color: #fafafa;
+    }
+
+    /* Animasi muncul halus saat scroll (aman jika JS nonaktif) */
+    html.js-animate .reveal-up {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.js-animate .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Indikator loading tipis saat berpindah antar halaman */
+    #route-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    #route-loader.active {
+      display: flex;
+    }
+
+    .loader-spinner {
+      width: 30px;
+      height: 30px;
+      border: 2.5px solid rgba(255, 255, 255, 0.15);
+      border-top-color: #10b981;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Sembunyikan scrollbar horizontal pada tab filter katalog */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -147,657 +236,717 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-zinc-950 text-zinc-50 antialiased selection:bg-white selection:text-zinc-950 overflow-x-hidden">
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Garis Progres Baca -->
+  <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Indikator loading halus saat membuka halaman Katalog Armada -->
-  <div
-    id="page-transition-loader"
-    aria-hidden="true"
-    class="fixed inset-0 z-[70] bg-zinc-950/65 backdrop-blur-sm flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
-  >
-    <div class="fixed top-0 inset-x-0 h-1 bg-zinc-900 overflow-hidden">
-      <div class="loader-bar h-full w-2/5 bg-gradient-to-r from-emerald-500 via-emerald-300 to-white rounded-full"></div>
+  <!-- Tirai Animasi Pembuka Editorial -->
+  <div id="intro-curtain" aria-hidden="true">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span class="text-sm sm:text-base font-semibold tracking-[0.28em] uppercase text-white">
+        MARTA TRANS
+      </span>
     </div>
-    <div class="px-5 py-2.5 rounded-full bg-zinc-900/95 border border-zinc-800 text-xs font-mono tracking-[0.16em] uppercase text-zinc-200 shadow-2xl">
-      Memuat Halaman...
+    <p class="mt-2 text-[11px] tracking-[0.22em] uppercase text-zinc-500">
+      Cisambeng • Palasah • Majalengka
+    </p>
+    <div class="intro-bar-track">
+      <div class="intro-bar-fill"></div>
     </div>
   </div>
 
-  <!-- ==================== HALAMAN 1: PROFIL PERUSAHAAN ==================== -->
-  <div id="view-profile">
+  <!-- Overlay Loading Saat Pindah Halaman -->
+  <div id="route-loader" aria-live="polite">
+    <div class="loader-spinner"></div>
+    <p id="route-loader-text" class="text-xs font-medium tracking-[0.2em] uppercase text-zinc-300">
+      Memuat Halaman...
+    </p>
+  </div>
 
-    <!-- Garis Progres Scroll Tipis -->
-    <div class="fixed top-0 left-0 right-0 h-[2px] z-50 bg-zinc-900 pointer-events-none">
-      <div id="scroll-progress-bar" class="h-full w-0 bg-gradient-to-r from-zinc-500 via-white to-emerald-400 transition-[width] duration-75"></div>
-    </div>
+  <!-- Toast Notifikasi Salin Nomor -->
+  <div
+    id="toast-notice"
+    role="status"
+    aria-live="polite"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-full bg-emerald-500 text-zinc-950 text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-2"
+  >
+    Nomor WhatsApp berhasil disalin
+  </div>
 
-    <!-- Sticky Navbar Minimalis -->
-    <header class="fixed top-0 inset-x-0 z-40 bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-800/80">
-      <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-        <!-- Brand Wordmark -->
-        <button
-          type="button"
-          id="brand-top-btn"
-          class="flex items-center gap-3 text-left focus:outline-none min-w-0"
-        >
-          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)] shrink-0"></span>
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HALAMAN PROFIL PERUSAHAAN (GAYA EDITORIAL GELAP)              -->
+  <!-- ===================================================================== -->
+  <div id="profile-view">
+    <!-- Sticky Header Minimalis (Tanpa tombol WA agar nama Marta Trans tampil lega) -->
+    <header class="fixed top-0 inset-x-0 z-40 bg-obsidian/85 backdrop-blur-md border-b border-white/[0.06]">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-3 min-w-0 group">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_12px_rgba(52,211,153,0.7)]"></span>
           <div class="min-w-0">
-            <span class="block text-sm sm:text-base font-semibold tracking-[0.14em] uppercase text-white truncate" data-company="name">
-              CV Marta Trans
-            </span>
-            <span class="block text-[10px] tracking-[0.18em] uppercase text-zinc-500 truncate" data-company="locationShort">
-              Palasah • Majalengka
-            </span>
+            <div class="text-sm sm:text-base font-semibold tracking-[0.14em] uppercase text-white truncate">
+              MARTA TRANS
+            </div>
+            <div class="text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-zinc-500 truncate">
+              Cisambeng, Palasah • Majalengka
+            </div>
           </div>
-        </button>
+        </a>
 
-        <!-- Navigasi 3 Bab (Desktop) -->
-        <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-8 text-xs tracking-[0.18em] uppercase">
-          <a href="#tentang" data-nav-section="tentang" class="nav-chapter text-zinc-400 hover:text-white transition-colors py-2 flex items-center gap-1.5">
-            <span class="text-zinc-600 font-mono text-[11px]">01</span>
-            <span>Tentang</span>
-          </a>
-          <a href="?halaman=armada" data-open-catalog="true" class="nav-chapter text-zinc-400 hover:text-white transition-colors py-2 flex items-center gap-1.5">
-            <span class="text-zinc-600 font-mono text-[11px]">02</span>
-            <span>Katalog Armada</span>
-          </a>
-          <a href="#kontak" data-nav-section="kontak" class="nav-chapter text-zinc-400 hover:text-white transition-colors py-2 flex items-center gap-1.5">
-            <span class="text-zinc-600 font-mono text-[11px]">03</span>
-            <span>Kontak</span>
-          </a>
+        <!-- Navigasi Desktop -->
+        <nav class="hidden md:flex items-center gap-8 text-xs font-medium tracking-[0.18em] uppercase text-zinc-400">
+          <a href="#tentang" class="hover:text-white transition-colors">01 Tentang</a>
+          <a href="?halaman=armada" class="catalog-nav-link hover:text-emerald-400 transition-colors">02 Armada</a>
+          <a href="#kontak" class="hover:text-white transition-colors">03 Hubungi Kami</a>
         </nav>
 
         <!-- Tombol Menu Mobile -->
-        <div class="flex items-center md:hidden shrink-0">
-          <button
-            type="button"
-            id="mobile-menu-btn"
-            aria-label="Buka menu navigasi"
-            aria-expanded="false"
-            class="w-10 h-10 rounded-full border border-zinc-800 bg-zinc-900/70 text-zinc-200 flex items-center justify-center hover:border-zinc-600 transition-colors"
-          >
-            <svg id="menu-icon-bars" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" x2="20" y1="8" y2="8"></line><line x1="4" x2="20" y1="16" y2="16"></line></svg>
-            <svg id="menu-icon-close" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-          </button>
-        </div>
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+          class="md:hidden w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] flex items-center justify-center text-white transition-colors shrink-0"
+        >
+          <svg id="menu-icon-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="9" x2="20" y2="9" />
+            <line x1="4" y1="15" x2="20" y2="15" />
+          </svg>
+          <svg id="menu-icon-close" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
       </div>
 
-      <!-- Drawer Menu Mobile -->
-      <div id="mobile-nav-drawer" class="hidden md:hidden bg-zinc-950/95 backdrop-blur-xl border-b border-zinc-800 px-5 py-4">
-        <div class="flex flex-col divide-y divide-zinc-800/80">
-          <a href="#tentang" class="mobile-nav-item py-3.5 flex items-center justify-between text-sm font-medium text-zinc-200 hover:text-white">
-            <span class="flex items-center gap-3"><span class="text-xs font-mono text-zinc-500">01</span> Tentang Perusahaan</span>
-            <span class="text-zinc-500">→</span>
-          </a>
-          <a href="?halaman=armada" data-open-catalog="true" class="mobile-nav-item py-3.5 flex items-center justify-between text-sm font-medium text-zinc-200 hover:text-white">
-            <span class="flex items-center gap-3"><span class="text-xs font-mono text-zinc-500">02</span> Katalog Armada</span>
-            <span class="text-emerald-400">↗</span>
-          </a>
-          <a href="#kontak" class="mobile-nav-item py-3.5 flex items-center justify-between text-sm font-medium text-zinc-200 hover:text-white">
-            <span class="flex items-center gap-3"><span class="text-xs font-mono text-zinc-500">03</span> Kontak &amp; WhatsApp</span>
-            <span class="text-zinc-500">→</span>
-          </a>
-        </div>
+      <!-- Dropdown Menu Mobile -->
+      <div
+        id="mobile-menu-panel"
+        class="hidden md:hidden bg-obsidian/95 backdrop-blur-xl border-t border-white/[0.08] px-5 py-4 space-y-1"
+      >
+        <a
+          href="#tentang"
+          class="mobile-nav-link flex items-center justify-between py-3 px-3 rounded-xl text-sm text-zinc-200 hover:bg-white/[0.05]"
+        >
+          <span><span class="text-zinc-500 font-mono mr-2">01</span>Tentang Perusahaan</span>
+          <span class="text-zinc-500">↓</span>
+        </a>
+        <a
+          href="?halaman=armada"
+          class="catalog-nav-link mobile-nav-link flex items-center justify-between py-3 px-3 rounded-xl text-sm text-emerald-400 hover:bg-white/[0.05]"
+        >
+          <span><span class="text-emerald-500/70 font-mono mr-2">02</span>Katalog Armada</span>
+          <span>→</span>
+        </a>
+        <a
+          href="#kontak"
+          class="mobile-nav-link flex items-center justify-between py-3 px-3 rounded-xl text-sm text-zinc-200 hover:bg-white/[0.05]"
+        >
+          <span><span class="text-zinc-500 font-mono mr-2">03</span>Hubungi Kami</span>
+          <span class="text-zinc-500">↓</span>
+        </a>
       </div>
     </header>
 
-    <main>
-      <!-- ==================== HERO SECTION ==================== -->
-      <section class="relative min-h-[92vh] sm:min-h-screen flex flex-col justify-between pt-28 sm:pt-36 pb-10 bg-editorial-grid border-b border-zinc-800/80 overflow-hidden">
-        <!-- Cahaya ambient halus -->
-        <div
-          class="pointer-events-none absolute -top-44 left-1/2 -translate-x-1/2 w-[44rem] h-[28rem] rounded-full opacity-25 blur-3xl"
-          style="background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(16,185,129,0.12) 45%, rgba(9,9,11,0) 75%);"
-        ></div>
+    <!-- HERO SECTION -->
+    <section
+      id="top"
+      class="relative min-h-[92vh] sm:min-h-screen flex flex-col justify-between pt-28 sm:pt-36 pb-10 editorial-grid overflow-hidden"
+    >
+      <!-- Cahaya ambient halus -->
+      <div
+        class="pointer-events-none absolute -top-32 right-0 w-[420px] h-[420px] rounded-full opacity-25 blur-3xl"
+        style="background: radial-gradient(circle, rgba(16,185,129,0.35), transparent 70%);"
+      ></div>
 
-        <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 flex-1 flex flex-col justify-center">
-          <!-- Metadata Atas -->
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-12 text-[11px] sm:text-xs tracking-[0.2em] uppercase text-zinc-400">
-            <div class="inline-flex items-center gap-2.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>Rental Mobil &amp; Motor • Anggota BRN</span>
-            </div>
-            <div class="text-zinc-500">Kec. Palasah, Kab. Majalengka</div>
+      <div class="max-w-6xl mx-auto w-full px-5 sm:px-8 my-auto py-8 sm:py-12 relative z-10">
+        <!-- Label Identitas -->
+        <div class="hero-anim hero-delay-1 space-y-2 mb-7 sm:mb-9">
+          <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-medium tracking-[0.2em] uppercase text-zinc-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Rental Mobil & Motor • Anggota BRN</span>
           </div>
-
-          <!-- Judul Monumental -->
-          <h1 class="text-4xl sm:text-6xl lg:text-[5.25rem] font-semibold tracking-[-0.035em] leading-[1.04] text-white max-w-5xl">
-            Perjalanan Tenang Dimulai dari <span class="text-zinc-500">Mitra yang Tepat.</span>
-          </h1>
-
-          <!-- Deskripsi Singkat & Tombol CTA -->
-          <div class="mt-8 sm:mt-12 grid lg:grid-cols-12 gap-8 items-end">
-            <p class="lg:col-span-6 text-base sm:text-lg text-zinc-400 leading-relaxed max-w-xl">
-              <strong class="text-zinc-100 font-medium" data-company="name">CV Marta Trans</strong> menyediakan layanan sewa mobil keluarga dan motor harian di Majalengka—dengan perawatan garasi disiplin, unit bersih, dan komunikasi langsung melalui WhatsApp.
-            </p>
-
-            <div class="lg:col-span-6 flex flex-col sm:flex-row lg:justify-end gap-3">
-              <a
-                data-wa-direct="true"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-emerald-400 text-zinc-950 font-semibold text-sm sm:text-base px-7 py-4 rounded-full transition-all duration-200 active:scale-[0.98]"
-              >
-                <span>Kirim Pesan Sekarang</span>
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
-              </a>
-
-              <a
-                href="#tentang"
-                class="inline-flex items-center justify-center gap-2.5 border border-zinc-700 hover:border-zinc-400 bg-zinc-900/40 hover:bg-zinc-900 text-zinc-100 font-medium text-sm sm:text-base px-7 py-4 rounded-full transition-all duration-200"
-              >
-                <span>Tentang Kami</span>
-                <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
-              </a>
-            </div>
-          </div>
+          <p class="text-[11px] sm:text-xs tracking-[0.22em] uppercase text-zinc-500">
+            Desa Cisambeng, Kec. Palasah, Kab. Majalengka
+          </p>
         </div>
 
-        <!-- Indeks 3 Bab Bernomor (01 / 02 / 03) -->
-        <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 mt-14 sm:mt-20">
-          <div class="grid grid-cols-3 border-t border-zinc-800/90 pt-5 gap-4 sm:gap-8">
-            <a href="#tentang" class="group flex flex-col gap-1 py-1">
-              <span class="text-[11px] font-mono tracking-widest text-zinc-500 group-hover:text-emerald-400 transition-colors">01</span>
-              <span class="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">Tentang Perusahaan</span>
-            </a>
-            <a href="?halaman=armada" data-open-catalog="true" class="group flex flex-col gap-1 py-1">
-              <span class="text-[11px] font-mono tracking-widest text-zinc-500 group-hover:text-emerald-400 transition-colors">02</span>
-              <span class="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">Katalog Armada ↗</span>
-            </a>
-            <a href="#kontak" class="group flex flex-col gap-1 py-1">
-              <span class="text-[11px] font-mono tracking-widest text-zinc-500 group-hover:text-emerald-400 transition-colors">03</span>
-              <span class="text-xs sm:text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">Hubungi WhatsApp</span>
-            </a>
-          </div>
-        </div>
-      </section>
+        <!-- Judul Monumental dengan Animasi Menyala Kata demi Kata -->
+        <h1 class="hero-anim hero-delay-2 text-4xl sm:text-6xl lg:text-[5.25rem] font-semibold tracking-[-0.035em] leading-[1.06] text-white max-w-5xl">
+          <span class="hero-word">Perjalanan</span>
+          <span class="hero-word">Tenang</span>
+          <span class="hero-word">Dimulai</span>
+          <span class="hero-word">dari</span>
+          <span class="text-zinc-400">
+            <span class="hero-word hero-word-muted">Mitra</span>
+            <span class="hero-word hero-word-muted">yang</span>
+            <span class="hero-word hero-word-muted">Tepat.</span>
+          </span>
+        </h1>
 
-      <!-- ==================== 01 / TENTANG PERUSAHAAN ==================== -->
-      <section id="tentang" class="scroll-mt-20 py-24 sm:py-32 border-b border-zinc-800/80 bg-zinc-950">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8">
-          <!-- Header Bab -->
-          <div class="flex items-center justify-between border-b border-zinc-800 pb-4 mb-12 sm:mb-16">
-            <span class="text-xs font-mono tracking-[0.22em] uppercase text-zinc-400">
-              01 / TENTANG PERUSAHAAN
-            </span>
-            <span class="text-[11px] tracking-[0.18em] uppercase text-zinc-600 hidden sm:inline">
-              LATAR BELAKANG &amp; PRINSIP
-            </span>
-          </div>
+        <!-- Deskripsi Singkat & Tombol CTA -->
+        <div class="hero-anim hero-delay-3 mt-8 sm:mt-10 max-w-2xl space-y-7">
+          <p class="text-base sm:text-lg text-zinc-400 leading-relaxed">
+            <strong class="text-white font-medium">Marta Trans</strong> menyediakan layanan sewa
+            mobil keluarga dan motor harian di Majalengka—dengan perawatan garasi disiplin, unit
+            bersih, dan komunikasi langsung melalui WhatsApp.
+          </p>
 
-          <!-- Teks Manifesto Besar yang Menyala Bertahap Saat Scroll -->
-          <div class="max-w-5xl">
-            <p
-              id="scroll-manifesto"
-              class="text-2xl sm:text-4xl lg:text-[3.15rem] font-medium tracking-[-0.025em] leading-[1.24]"
-              data-text="Kami percaya rental kendaraan bukan sekadar menyerahkan kunci—melainkan menjaga keselamatan, kenyamanan, dan ketepatan waktu di setiap perjalanan keluarga maupun agenda bisnis Anda."
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            <a
+              href="#"
+              data-wa-general="true"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-zinc-200 active:scale-[0.98] text-zinc-950 font-semibold text-sm sm:text-base px-7 py-4 rounded-full transition-all"
             >
-              Kami percaya rental kendaraan bukan sekadar menyerahkan kunci—melainkan menjaga keselamatan, kenyamanan, dan ketepatan waktu di setiap perjalanan keluarga maupun agenda bisnis Anda.
+              <span>Kirim Pesan Sekarang</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+
+            <a
+              href="#tentang"
+              class="inline-flex items-center justify-center gap-2 border border-white/15 hover:border-white/35 bg-white/[0.02] hover:bg-white/[0.06] text-zinc-200 font-medium text-sm sm:text-base px-7 py-4 rounded-full transition-all"
+            >
+              <span>Tentang Kami</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indeks Bab Bernomor di Bagian Bawah Hero -->
+      <div class="hero-anim hero-delay-4 max-w-6xl mx-auto w-full px-5 sm:px-8 pt-6 border-t border-white/[0.08] relative z-10">
+        <div class="grid grid-cols-3 gap-3 sm:gap-6 text-xs sm:text-sm">
+          <a href="#tentang" class="group py-2 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 text-zinc-400 hover:text-white transition-colors">
+            <span class="font-mono text-[11px] text-emerald-400">01</span>
+            <span class="font-medium">Tentang</span>
+          </a>
+          <a href="?halaman=armada" class="catalog-nav-link group py-2 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 text-zinc-400 hover:text-emerald-400 transition-colors">
+            <span class="font-mono text-[11px] text-emerald-400">02</span>
+            <span class="font-medium">Armada ↗</span>
+          </a>
+          <a href="#kontak" class="group py-2 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 text-zinc-400 hover:text-white transition-colors">
+            <span class="font-mono text-[11px] text-emerald-400">03</span>
+            <span class="font-medium">Hubungi Kami</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 01 / TENTANG PERUSAHAAN                                           -->
+    <!-- ================================================================= -->
+    <section id="tentang" class="scroll-mt-20 py-20 sm:py-28 border-t border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <!-- Label Bab -->
+        <div class="reveal-up flex items-center gap-4 text-xs font-mono tracking-[0.22em] uppercase text-zinc-400 pb-6 border-b border-white/[0.08]">
+          <span>01</span>
+          <span class="text-zinc-600">/</span>
+          <span>Tentang Perusahaan</span>
+        </div>
+
+        <!-- Manifesto Menyala Mengikuti Scroll -->
+        <div class="py-12 sm:py-20">
+          <p
+            id="manifesto-text"
+            class="text-2xl sm:text-4xl lg:text-[3.1rem] font-medium tracking-[-0.025em] leading-[1.24] max-w-5xl"
+          >
+            Kami percaya rental kendaraan bukan sekadar menyerahkan kunci—melainkan menjaga keselamatan, kenyamanan, dan ketepatan waktu di setiap perjalanan keluarga maupun agenda bisnis Anda.
+          </p>
+        </div>
+
+        <!-- Latar Belakang & 3 Pilar Layanan -->
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 pt-10 border-t border-white/[0.08]">
+          <!-- Kolom Kiri: Cerita Perusahaan -->
+          <div class="lg:col-span-5 space-y-5 reveal-up">
+            <p class="text-xs font-mono tracking-[0.22em] uppercase text-emerald-400">
+              Tentang Marta Trans
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white leading-snug">
+              Berawal dari komitmen menghadirkan armada yang benar-benar siap jalan.
+            </h2>
+            <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
+              Berlokasi di Desa Cisambeng, Kecamatan Palasah, Kabupaten Majalengka,
+              <strong class="text-zinc-200 font-medium">Marta Trans</strong> melayani kebutuhan
+              mobilitas masyarakat, keluarga, hingga tamu dinas dengan armada mobil keluarga dan
+              motor matic yang terawat langsung dari garasi kami.
+            </p>
+            <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
+              Kami tergabung dalam jaringan asosiasi rental kendaraan nasional untuk menjunjung
+              tinggi standar keamanan, kepercayaan, dan kualitas layanan di setiap perjalanan.
             </p>
           </div>
 
-          <!-- Latar Belakang & 3 Pilar Layanan -->
-          <div class="mt-16 sm:mt-24 pt-12 border-t border-zinc-800/80 grid lg:grid-cols-12 gap-10 lg:gap-12 reveal-up">
-            <div class="lg:col-span-5 space-y-4">
-              <p class="text-xs font-mono tracking-[0.2em] uppercase text-emerald-400">
-                Tentang CV Marta Trans
-              </p>
-              <p class="text-zinc-200 text-base sm:text-lg leading-relaxed">
-                Berbasis di <span class="text-white font-medium">Kecamatan Palasah, Kabupaten Majalengka</span>, CV Marta Trans merupakan penyedia jasa rental mobil dan motor yang terdaftar dalam jaringan <span class="text-white font-medium">Buser Rentcar Nasional (BRN)</span> sejak 2020.
-              </p>
-              <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
-                Selain melayani perjalanan keluarga, dinas, dan tamu Bandara Kertajati dengan perawatan unit yang disiplin, kami juga aktif mendukung kegiatan resmi komunitas rental se-Jawa Barat sebagai bentuk komitmen terhadap standar layanan yang aman dan profesional.
-              </p>
-            </div>
-
-            <!-- 3 Pilar Layanan Ringkas -->
-            <div class="lg:col-span-7 divide-y divide-zinc-800 border-y border-zinc-800">
-              <div class="py-6 flex items-start gap-5">
-                <span class="text-xs font-mono text-zinc-500 pt-1">01</span>
-                <div>
-                  <h2 class="text-lg sm:text-xl font-semibold text-white tracking-tight">Lepas Kunci &amp; Dengan Sopir</h2>
-                  <p class="mt-1.5 text-sm text-zinc-400 leading-relaxed">
-                    Tersedia opsi lepas kunci maupun bersama sopir berpengalaman. Rute perjalanan terbuka dan fleksibel ke berbagai tujuan—cukup sampaikan rencana Anda untuk kami sesuaikan bersama.
-                  </p>
-                </div>
-              </div>
-
-              <div class="py-6 flex items-start gap-5">
-                <span class="text-xs font-mono text-zinc-500 pt-1">02</span>
-                <div>
-                  <h2 class="text-lg sm:text-xl font-semibold text-white tracking-tight">Mobil Keluarga &amp; Motor Harian</h2>
-                  <p class="mt-1.5 text-sm text-zinc-400 leading-relaxed">
-                    Melayani kebutuhan mobil keluarga, city car, kendaraan rombongan, hingga motor matic praktis untuk pemakaian harian maupun mingguan.
-                  </p>
-                </div>
-              </div>
-
-              <div class="py-6 flex items-start gap-5">
-                <span class="text-xs font-mono text-zinc-500 pt-1">03</span>
-                <div>
-                  <h2 class="text-lg sm:text-xl font-semibold text-white tracking-tight">Garasi Buka 24 Jam &amp; Antar-Jemput</h2>
-                  <p class="mt-1.5 text-sm text-zinc-400 leading-relaxed">
-                    Garasi di Palasah buka 24 jam untuk kemudahan serah terima kendaraan. Layanan antar-jemput ke rumah, stasiun, hingga Bandara Kertajati juga siap diatur mengikuti jadwal perjalanan Anda.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Kredibilitas, Keanggotaan BRN & Rekam Jejak Piagam Penghargaan -->
-          <div class="mt-16 sm:mt-24 pt-12 border-t border-zinc-800/80 grid lg:grid-cols-12 gap-10 lg:gap-12 reveal-up">
-            <!-- Kartu Keanggotaan Resmi BRN -->
-            <div class="lg:col-span-5">
-              <div class="h-full rounded-3xl border border-zinc-800 bg-zinc-900/40 p-6 sm:p-8 flex flex-col justify-between gap-6">
-                <div class="space-y-4">
-                  <div class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-400">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    <span>Keanggotaan Resmi Asosiasi</span>
-                  </div>
-                  <h3 class="text-xl sm:text-2xl font-semibold text-white tracking-tight leading-snug">
-                    Buser Rentcar Nasional (BRN)
-                  </h3>
-                  <p class="text-sm text-zinc-400 leading-relaxed">
-                    Terdaftar secara resmi dalam jaringan asosiasi pengusaha rental mobil nasional yang menjunjung keamanan transaksi dan kepercayaan antar-pengusaha serta penyewa.
-                  </p>
-                </div>
-
-                <div class="pt-5 border-t border-zinc-800/90 space-y-2.5 text-xs font-mono">
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="text-zinc-500 uppercase tracking-wider">Terdaftar Atas Nama</span>
-                    <span class="text-zinc-200 text-right">Tata Marta • Marta Trans</span>
-                  </div>
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="text-zinc-500 uppercase tracking-wider">No. Anggota BRN</span>
-                    <span class="text-emerald-400 text-right">233.2020.04.01.1211</span>
-                  </div>
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="text-zinc-500 uppercase tracking-wider">Bergabung Sejak</span>
-                    <span class="text-zinc-200 text-right">November 2020</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Daftar Piagam Penghargaan & Sponsorship BRN Korda Jawa Barat -->
-            <div class="lg:col-span-7">
-              <div class="flex items-center justify-between gap-4 mb-5">
-                <p class="text-xs font-mono tracking-[0.2em] uppercase text-zinc-400">
-                  Piagam Penghargaan &amp; Partisipasi
+          <!-- Kolom Kanan: 3 Pilar Layanan -->
+          <div class="lg:col-span-7 divide-y divide-white/[0.08]">
+            <div class="pb-8 reveal-up flex gap-5 sm:gap-7">
+              <span class="font-mono text-xs text-zinc-500 pt-1 shrink-0">01</span>
+              <div class="space-y-2">
+                <h3 class="text-lg sm:text-xl font-semibold text-white">
+                  Lepas Kunci & Dengan Sopir
+                </h3>
+                <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                  Tersedia layanan lepas kunci maupun bersama pengemudi berpengalaman. Rute dan
+                  tujuan perjalanan sangat fleksibel—silakan diskusikan rencana perjalanan Anda
+                  bersama kami untuk menemukan opsi terbaik.
                 </p>
-                <span class="text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-600">
-                  BRN Korda Jawa Barat
-                </span>
               </div>
+            </div>
 
-              <div class="divide-y divide-zinc-800 border-y border-zinc-800">
-                <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-6">
-                  <div>
-                    <h4 class="text-sm sm:text-base font-medium text-white">
-                      Sertifikat Sponsorship — Kopdar Rutin Bulanan BRN Korda Jabar
-                    </h4>
-                    <p class="text-xs text-zinc-500 mt-0.5">The Grand Tjokro Cihampelas, Bandung</p>
-                  </div>
-                  <span class="text-xs font-mono text-zinc-400 shrink-0">10 Mar 2023</span>
-                </div>
+            <div class="py-8 reveal-up flex gap-5 sm:gap-7">
+              <span class="font-mono text-xs text-zinc-500 pt-1 shrink-0">02</span>
+              <div class="space-y-2">
+                <h3 class="text-lg sm:text-xl font-semibold text-white">
+                  Mobil Keluarga & Motor Terawat
+                </h3>
+                <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                  Setiap unit mobil keluarga maupun motor matic rutin diperiksa sebelum serah
+                  terima—mulai dari performa mesin, sistem pengereman, tekanan ban, hingga
+                  kebersihan kabin agar nyaman sejak kilometer pertama.
+                </p>
+              </div>
+            </div>
 
-                <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-6">
-                  <div>
-                    <h4 class="text-sm sm:text-base font-medium text-white">
-                      Piagam Penghargaan Sponsorship — MUSDA 1 &amp; Kopdar BRN Korda Jabar
-                    </h4>
-                    <p class="text-xs text-zinc-500 mt-0.5">Hotel Grand Paradise, Lembang</p>
-                  </div>
-                  <span class="text-xs font-mono text-zinc-400 shrink-0">29 Sep 2022</span>
-                </div>
-
-                <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-6">
-                  <div>
-                    <h4 class="text-sm sm:text-base font-medium text-white">
-                      Sertifikat Sponsorship — Kopdar Bulanan BRN Korda Jawa Barat
-                    </h4>
-                    <p class="text-xs text-zinc-500 mt-0.5">Majalengka</p>
-                  </div>
-                  <span class="text-xs font-mono text-zinc-400 shrink-0">15 Agu 2022</span>
-                </div>
-
-                <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-6">
-                  <div>
-                    <h4 class="text-sm sm:text-base font-medium text-white">
-                      Piagam Penghargaan Sponsorship — Kopdar Jabar BRN
-                    </h4>
-                    <p class="text-xs text-zinc-500 mt-0.5">Santana Resto, Kuningan</p>
-                  </div>
-                  <span class="text-xs font-mono text-zinc-400 shrink-0">06 Mar 2022</span>
-                </div>
+            <div class="pt-8 reveal-up flex gap-5 sm:gap-7">
+              <span class="font-mono text-xs text-zinc-500 pt-1 shrink-0">03</span>
+              <div class="space-y-2">
+                <h3 class="text-lg sm:text-xl font-semibold text-white">
+                  Garasi Buka 24 Jam & Antar-Jemput
+                </h3>
+                <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                  Garasi kami di Desa Cisambeng, Palasah buka 24 jam untuk memudahkan serah terima
+                  kendaraan. Layanan pengantaran ke rumah, stasiun, maupun Bandara Kertajati juga
+                  tersedia dan dapat disesuaikan dengan jadwal perjalanan Anda.
+                </p>
               </div>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- ==================== 02 / PORTAL KATALOG ARMADA ==================== -->
-      <section id="armada" class="scroll-mt-20 py-24 sm:py-32 border-b border-zinc-800/80 bg-zinc-950">
-        <div class="max-w-7xl mx-auto px-5 sm:px-8">
-          <!-- Header Bab -->
-          <div class="flex items-center justify-between border-b border-zinc-800 pb-4 mb-12 sm:mb-16">
-            <span class="text-xs font-mono tracking-[0.22em] uppercase text-zinc-400">
-              02 / ARMADA
-            </span>
-            <span class="text-[11px] tracking-[0.18em] uppercase text-zinc-600 hidden sm:inline">
-              MOBIL &amp; MOTOR TERAWAT
-            </span>
+        <!-- Kredibilitas Resmi: Keanggotaan BRN & Rekam Jejak 4 Piagam -->
+        <div class="mt-16 sm:mt-24 pt-12 border-t border-white/[0.08] space-y-8">
+          <!-- Kartu Keanggotaan BRN -->
+          <div class="reveal-up rounded-3xl border border-white/[0.1] bg-gradient-to-br from-white/[0.04] to-white/[0.01] p-6 sm:p-9">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-2.5 max-w-2xl">
+                <div class="inline-flex items-center gap-2 text-[11px] font-mono tracking-[0.2em] uppercase text-emerald-400">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>Keanggotaan Resmi Asosiasi</span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-semibold text-white tracking-tight">
+                  Buser Rentcar Nasional (BRN)
+                </h3>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                  Terdaftar resmi atas nama <strong class="text-zinc-200 font-medium">Tata Marta • Marta Trans</strong>
+                  sebagai bagian dari jaringan pengusaha rental kendaraan nasional sejak November 2020.
+                </p>
+              </div>
+
+              <div class="shrink-0 rounded-2xl border border-white/[0.1] bg-black/50 px-5 py-4 space-y-1">
+                <p class="text-[10px] font-mono tracking-[0.22em] uppercase text-zinc-500">
+                  Nomor Anggota BRN
+                </p>
+                <p class="font-mono text-sm sm:text-base font-semibold text-emerald-400 tracking-wider">
+                  233.2020.04.01.1211
+                </p>
+                <p class="text-[11px] text-zinc-500">
+                  Terdaftar Sejak Nov 2020 • Korda Jawa Barat
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div class="grid lg:grid-cols-12 gap-6 items-end mb-12 sm:mb-16 reveal-up">
-            <div class="lg:col-span-7">
-              <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] leading-[1.08] text-white">
-                Jelajahi Pilihan Unit <span class="text-zinc-500">di Katalog Resmi Kami.</span>
+          <!-- Daftar 4 Piagam Penghargaan BRN Korda Jawa Barat -->
+          <div class="reveal-up space-y-4">
+            <div class="flex items-center justify-between gap-4">
+              <p class="text-xs font-mono tracking-[0.22em] uppercase text-zinc-400">
+                Piagam & Partisipasi Sponsorship
+              </p>
+              <span class="text-xs font-mono text-zinc-500">4 Penghargaan</span>
+            </div>
+
+            <div class="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+              <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm sm:text-base font-medium text-white">
+                    Sponsorship Kopdar Rutin Bulanan BRN Korda Jabar
+                  </h4>
+                  <p class="text-xs sm:text-sm text-zinc-500">
+                    The Grand Tjokro Cihampelas, Bandung
+                  </p>
+                </div>
+                <span class="font-mono text-xs text-emerald-400/90 shrink-0">10 Mar 2023</span>
+              </div>
+
+              <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm sm:text-base font-medium text-white">
+                    Sponsorship MUSDA 1 & Kopdar BRN Korda Jawa Barat
+                  </h4>
+                  <p class="text-xs sm:text-sm text-zinc-500">
+                    Hotel Grand Paradise, Lembang
+                  </p>
+                </div>
+                <span class="font-mono text-xs text-emerald-400/90 shrink-0">29 Sep 2022</span>
+              </div>
+
+              <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm sm:text-base font-medium text-white">
+                    Sponsorship Kopdar Bulanan BRN Korda Jawa Barat
+                  </h4>
+                  <p class="text-xs sm:text-sm text-zinc-500">
+                    Majalengka, Jawa Barat
+                  </p>
+                </div>
+                <span class="font-mono text-xs text-emerald-400/90 shrink-0">15 Agu 2022</span>
+              </div>
+
+              <div class="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-sm sm:text-base font-medium text-white">
+                    Sponsorship Kopdar Jabar BRN Korda Jawa Barat
+                  </h4>
+                  <p class="text-xs sm:text-sm text-zinc-500">
+                    Santana Resto, Kuningan
+                  </p>
+                </div>
+                <span class="font-mono text-xs text-emerald-400/90 shrink-0">06 Mar 2022</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- 02 / ARMADA (JEMBATAN KE HALAMAN KATALOG ARMADA)                  -->
+    <!-- ================================================================= -->
+    <section id="armada" class="scroll-mt-20 py-20 sm:py-28 border-t border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <!-- Label Bab -->
+        <div class="reveal-up flex items-center gap-4 text-xs font-mono tracking-[0.22em] uppercase text-zinc-400 pb-6 border-b border-white/[0.08]">
+          <span>02</span>
+          <span class="text-zinc-600">/</span>
+          <span>Armada</span>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 pt-12 items-start">
+          <!-- Kiri: Ringkasan 2 Kategori Armada -->
+          <div class="lg:col-span-7 divide-y divide-white/[0.08]">
+            <div class="pb-9 reveal-up space-y-3">
+              <p class="text-xs font-mono tracking-[0.2em] uppercase text-emerald-400">
+                Kategori 01
+              </p>
+              <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
+                Armada Mobil
               </h2>
-            </div>
-            <div class="lg:col-span-5 lg:text-right">
-              <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
-                Seluruh daftar mobil keluarga dan motor matic beserta detail spesifikasi dapat Anda lihat langsung pada halaman katalog armada CV Marta Trans.
+              <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+                Pilihan mobil keluarga berkapasitas luas, city car lincah, hingga minibus untuk
+                perjalanan keluarga, agenda dinas, maupun antar-jemput Bandara Kertajati.
               </p>
-            </div>
-          </div>
-
-          <!-- 2 Blok Editorial Ringkas -->
-          <div class="grid md:grid-cols-2 border-y border-zinc-800 divide-y md:divide-y-0 md:divide-x divide-zinc-800 reveal-up">
-            <div class="py-10 md:pr-10 flex flex-col justify-between gap-6">
-              <div class="space-y-3">
-                <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-400">
-                  Kategori 01
-                </span>
-                <h3 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
-                  Armada Mobil
-                </h3>
-                <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
-                  Pilihan mobil keluarga, city car yang lincah, hingga minibus untuk rombongan dan tamu dinas—dirawat rutin dengan kabin bersih sebelum serah terima.
-                </p>
-              </div>
-              <p class="text-xs font-mono uppercase tracking-[0.16em] text-zinc-500">
-                Mobil Keluarga • City Car • Minibus • Mobil Eksekutif
+              <p class="text-[11px] font-mono tracking-[0.18em] uppercase text-zinc-500 pt-1">
+                Mobil Keluarga • City Car • Minibus Rombongan
               </p>
             </div>
 
-            <div class="py-10 md:pl-10 flex flex-col justify-between gap-6">
-              <div class="space-y-3">
-                <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-400">
-                  Kategori 02
-                </span>
-                <h3 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
-                  Armada Motor
-                </h3>
-                <p class="text-sm sm:text-base text-zinc-400 leading-relaxed">
-                  Pilihan motor matic harian hingga maxi scooter untuk mobilitas kerja, kunjungan singkat, maupun perjalanan santai di area Majalengka dan sekitarnya.
-                </p>
-              </div>
-              <p class="text-xs font-mono uppercase tracking-[0.16em] text-zinc-500">
+            <div class="pt-9 reveal-up space-y-3">
+              <p class="text-xs font-mono tracking-[0.2em] uppercase text-emerald-400">
+                Kategori 02
+              </p>
+              <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
+                Armada Motor
+              </h2>
+              <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+                Pilihan motor matic harian hingga maxi scooter untuk mobilitas kerja, kunjungan
+                singkat, maupun perjalanan santai di area Majalengka dan sekitarnya.
+              </p>
+              <p class="text-[11px] font-mono tracking-[0.18em] uppercase text-zinc-500 pt-1">
                 Matic Harian • Matic Bertenaga • Maxi Scooter
               </p>
             </div>
           </div>
 
-          <!-- Kartu Arahkan ke Halaman Katalog Armada Terintegrasi -->
-          <div class="mt-10 rounded-3xl border border-zinc-800 bg-zinc-900/40 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 reveal-up">
-            <div class="space-y-1.5">
-              <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500">
+          <!-- Kanan: Kartu Portal Menuju Halaman Katalog -->
+          <div class="lg:col-span-5 reveal-up">
+            <div class="rounded-3xl border border-white/[0.1] bg-white/[0.025] p-6 sm:p-8 space-y-5">
+              <p class="text-[11px] font-mono tracking-[0.22em] uppercase text-zinc-400">
                 Portal Daftar Kendaraan
               </p>
-              <h3 class="text-lg sm:text-xl font-semibold text-white tracking-tight">
-                Ingin melihat daftar mobil &amp; motor selengkapnya?
+              <h3 class="text-xl sm:text-2xl font-semibold text-white leading-snug">
+                Ingin melihat daftar mobil & motor selengkapnya?
               </h3>
-              <p class="text-sm text-zinc-400">
-                Buka halaman katalog armada resmi CV Marta Trans untuk melihat pilihan unit dan informasi layanan.
-              </p>
-            </div>
-
-            <a
-              id="open-catalog-btn"
-              href="?halaman=armada"
-              data-open-catalog="true"
-              class="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-emerald-400 text-zinc-950 font-semibold text-sm sm:text-base px-7 py-4 rounded-full transition-all duration-200 active:scale-[0.98] shrink-0"
-            >
-              <span>Lihat Katalog Armada</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 03 / KONTAK & NOMOR WHATSAPP ==================== -->
-      <section id="kontak" class="scroll-mt-20 py-24 sm:py-32 bg-zinc-950 relative overflow-hidden">
-        <!-- Pendaran cahaya halus -->
-        <div
-          class="pointer-events-none absolute -bottom-36 right-0 w-[34rem] h-[34rem] rounded-full opacity-20 blur-3xl"
-          style="background: radial-gradient(circle, rgba(52,211,153,0.35) 0%, rgba(9,9,11,0) 70%);"
-        ></div>
-
-        <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
-          <!-- Header Bab -->
-          <div class="flex items-center justify-between border-b border-zinc-800 pb-4 mb-12 sm:mb-16">
-            <span class="text-xs font-mono tracking-[0.22em] uppercase text-zinc-400">
-              03 / HUBUNGI KAMI
-            </span>
-            <span class="text-[11px] tracking-[0.18em] uppercase text-zinc-600 hidden sm:inline">
-              INFORMASI &amp; PEMESANAN RENTAL
-            </span>
-          </div>
-
-          <div class="grid lg:grid-cols-12 gap-12 items-end reveal-up">
-            <!-- Ajakan & Nomor WhatsApp Besar -->
-            <div class="lg:col-span-7 space-y-6">
-              <h2 class="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.035em] leading-[1.06] text-white">
-                Informasi Lebih Lanjut?<br />
-                <span class="text-zinc-500">Hubungi Kami via WhatsApp.</span>
-              </h2>
-              <p class="text-zinc-400 text-base sm:text-lg max-w-lg leading-relaxed">
-                Untuk menanyakan ketersediaan unit, tarif sewa, syarat lepas kunci, atau paket dengan sopir, silakan langsung hubungi nomor resmi di bawah ini.
+              <p class="text-sm text-zinc-400 leading-relaxed">
+                Buka halaman katalog armada resmi Marta Trans untuk melihat pilihan unit, kapasitas
+                penumpang, dan informasi layanan secara lengkap.
               </p>
 
-              <!-- Nomor WhatsApp Utama -->
-              <div class="pt-1">
-                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500 mb-2">
-                  WhatsApp &amp; Telepon Resmi
-                </p>
-                <a
-                  id="contact-phone-large"
-                  href="tel:+6282217032488"
-                  class="inline-block text-3xl sm:text-4xl font-semibold tracking-tight text-white hover:text-emerald-400 transition-colors"
-                  data-company="displayPhone"
-                >
-                  0822-1703-2488
-                </a>
-              </div>
-
-              <!-- Tombol Aksi Langsung -->
-              <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                <a
-                  data-wa-direct="true"
-                  href="#"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center justify-center gap-3 bg-white hover:bg-emerald-400 text-zinc-950 font-semibold text-base px-8 py-4 rounded-full transition-all duration-200 active:scale-[0.98]"
-                >
-                  <span>Kirim Pesan Sekarang</span>
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
-                </a>
-
-                <button
-                  type="button"
-                  id="copy-phone-btn"
-                  class="inline-flex items-center justify-center gap-2 border border-zinc-700 hover:border-zinc-400 bg-zinc-900/50 text-zinc-100 font-medium text-base px-7 py-4 rounded-full transition-all active:scale-[0.98]"
-                >
-                  <span id="copy-phone-label">Salin Nomor WA</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Informasi Garasi & Maps -->
-            <div class="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-zinc-800 pt-8 lg:pt-0 lg:pl-10 space-y-6 text-sm">
-              <div>
-                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500 mb-1.5">Alamat Garasi</p>
-                <p class="text-zinc-200 text-base leading-relaxed" data-company="fullAddress">
-                  Kecamatan Palasah, Kabupaten Majalengka, Jawa Barat
-                </p>
-              </div>
-
-              <div>
-                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-500 mb-1.5">Jam Operasional</p>
-                <p class="text-zinc-200 text-base font-medium" data-company="operatingHours">
-                  Garasi Buka 24 Jam
-                </p>
-                <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed mt-1" data-company="adminHoursNote">
-                  Untuk konsultasi dan penjadwalan via WhatsApp, pesan Anda akan segera kami respons pada jam aktif layanan.
-                </p>
-              </div>
-
-              <div class="pt-1">
-                <a
-                  id="contact-maps-btn"
-                  href="https://www.google.com/maps/search/?api=1&query=CV+Marta+Trans+Palasah+Majalengka"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-emerald-400 hover:text-white transition-colors"
-                >
-                  <span>Buka Lokasi di Google Maps</span>
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
-                </a>
-              </div>
+              <a
+                href="?halaman=armada"
+                class="catalog-nav-link w-full inline-flex items-center justify-center gap-2.5 bg-emerald-400 hover:bg-emerald-300 active:scale-[0.98] text-zinc-950 font-semibold text-sm sm:text-base px-6 py-4 rounded-full transition-all shadow-lg shadow-emerald-500/15"
+              >
+                <span>Lihat Katalog Armada</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <!-- Footer Minimalis -->
-    <footer class="border-t border-zinc-800/80 bg-zinc-950 py-8 pb-24 sm:pb-8">
-      <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
-        <div class="flex items-center gap-3">
-          <span class="font-semibold tracking-[0.14em] uppercase text-zinc-300" data-company="name">CV Marta Trans</span>
+    <!-- ================================================================= -->
+    <!-- 03 / HUBUNGI KAMI                                                 -->
+    <!-- ================================================================= -->
+    <section id="kontak" class="scroll-mt-20 py-20 sm:py-28 border-t border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <!-- Label Bab -->
+        <div class="reveal-up flex items-center gap-4 text-xs font-mono tracking-[0.22em] uppercase text-zinc-400 pb-6 border-b border-white/[0.08]">
+          <span>03</span>
+          <span class="text-zinc-600">/</span>
+          <span>Hubungi Kami</span>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 pt-12 items-start">
+          <!-- Kolom Kiri: Ajakan & Nomor WhatsApp Proporsional -->
+          <div class="lg:col-span-7 space-y-6 reveal-up">
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] text-white leading-[1.1]">
+              Rencanakan perjalanan Anda bersama Marta Trans.
+            </h2>
+            <p class="text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl">
+              Hubungi kami langsung melalui WhatsApp untuk menanyakan ketersediaan jadwal,
+              rekomendasi unit, maupun diskusi rute perjalanan Anda.
+            </p>
+
+            <!-- Nomor WhatsApp (Ukuran proporsional & elegan) -->
+            <div class="pt-2 space-y-1.5">
+              <p class="text-[11px] font-mono tracking-[0.22em] uppercase text-zinc-500">
+                WhatsApp & Telepon Resmi
+              </p>
+              <a
+                href="#"
+                data-wa-general="true"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-block text-xl sm:text-2xl font-semibold tracking-tight text-white hover:text-emerald-400 transition-colors"
+              >
+                0822-1703-2488
+              </a>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <a
+                href="#"
+                data-wa-general="true"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2.5 bg-white hover:bg-zinc-200 active:scale-[0.98] text-zinc-950 font-semibold text-sm sm:text-base px-7 py-4 rounded-full transition-all"
+              >
+                <span>Kirim Pesan Sekarang</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <button
+                id="copy-wa-btn"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 border border-white/15 hover:border-white/35 bg-white/[0.02] hover:bg-white/[0.06] text-zinc-200 font-medium text-sm sm:text-base px-6 py-4 rounded-full transition-all"
+              >
+                <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Salin Nomor WA</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Alamat Garasi, Jam Operasional, dan Tombol Google Maps Berlogo -->
+          <div class="lg:col-span-5 space-y-8 reveal-up lg:border-l lg:border-white/[0.08] lg:pl-12">
+            <div class="space-y-2">
+              <p class="text-[11px] font-mono tracking-[0.22em] uppercase text-zinc-500">
+                Alamat Garasi
+              </p>
+              <p class="text-base sm:text-lg font-medium text-white leading-relaxed">
+                Desa Cisambeng, Kecamatan Palasah, Kabupaten Majalengka, Jawa Barat
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <p class="text-[11px] font-mono tracking-[0.22em] uppercase text-zinc-500">
+                Jam Operasional
+              </p>
+              <p class="text-base sm:text-lg font-medium text-white">
+                Garasi Buka 24 Jam
+              </p>
+              <p class="text-sm text-zinc-400 leading-relaxed">
+                Untuk konsultasi dan penjadwalan via WhatsApp, pesan Anda akan segera kami respons
+                pada jam aktif layanan.
+              </p>
+            </div>
+
+            <!-- Tombol Google Maps Jelas dengan Logo Pin Berwarna -->
+            <div class="pt-1">
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Marta+Trans+Cisambeng+Palasah+Majalengka"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group w-full flex items-center justify-between gap-4 rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] hover:border-emerald-400/50 active:scale-[0.99] px-5 py-4 transition-all"
+              >
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <!-- Logo Pin Google Maps -->
+                  <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" aria-hidden="true">
+                      <path fill="#EA4335" d="M12 2C8.13 2 5 5.13 5 9c0 1.74.5 3.37 1.41 4.84.95 1.54 2.2 2.86 3.16 4.4.47.75.81 1.45 1.17 2.26.26.55.47 1.5 1.26 1.5s1-.95 1.25-1.5c.37-.81.7-1.51 1.17-2.26.96-1.53 2.21-2.85 3.16-4.4C18.5 12.37 19 10.74 19 9c0-3.87-3.13-7-7-7z"/>
+                      <path fill="#4285F4" d="M12 2v7h7c0-3.87-3.13-7-7-7z" opacity="0.2"/>
+                      <circle cx="12" cy="9" r="3" fill="#FFFFFF"/>
+                      <circle cx="12" cy="9" r="1.4" fill="#34A853"/>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-white group-hover:text-emerald-300 transition-colors truncate">
+                      Buka Lokasi di Google Maps
+                    </div>
+                    <div class="text-xs text-zinc-400 truncate">
+                      Ketuk untuk petunjuk arah garasi
+                    </div>
+                  </div>
+                </div>
+                <span class="text-emerald-400 text-base font-semibold shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer Profil -->
+    <footer class="border-t border-white/[0.08] py-8 pb-24 sm:pb-10">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div class="flex items-center gap-2 tracking-[0.16em] uppercase">
+          <span class="text-zinc-300 font-semibold">MARTA TRANS</span>
           <span>•</span>
-          <span>Majalengka</span>
+          <span>Cisambeng, Majalengka</span>
         </div>
-        <div class="flex items-center gap-6">
-          <span>© <span id="footer-year">2026</span> <span data-company="name">CV Marta Trans</span></span>
-          <button
-            type="button"
-            id="back-to-top-btn"
-            class="text-zinc-400 hover:text-white transition-colors uppercase tracking-widest text-[11px] font-mono"
-          >
-            Ke Atas ↑
-          </button>
-        </div>
+        <p>© <span id="footer-year"></span> Marta Trans. Anggota BRN.</p>
       </div>
     </footer>
 
-    <!-- Tombol Melayang WhatsApp -->
+    <!-- Tombol WhatsApp Melayang di Halaman Profil -->
     <a
-      id="floating-cta-btn"
-      data-wa-direct="true"
+      id="floating-wa-profile"
       href="#"
+      data-wa-general="true"
       target="_blank"
       rel="noopener noreferrer"
-      class="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-30 inline-flex items-center gap-2.5 bg-white hover:bg-emerald-400 text-zinc-950 font-semibold text-xs sm:text-sm px-5 py-3.5 rounded-full shadow-[0_12px_36px_rgba(0,0,0,0.55)] border border-white/20 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none active:scale-95"
+      class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex items-center gap-2.5 bg-white hover:bg-zinc-200 active:scale-95 text-zinc-950 font-semibold text-xs sm:text-sm px-5 py-3.5 rounded-full shadow-2xl shadow-black/50 transition-all"
     >
       <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
       <span>Hubungi WhatsApp</span>
-      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+      <span aria-hidden="true">↗</span>
     </a>
-
   </div>
-  <!-- ==================== AKHIR HALAMAN 1: PROFIL PERUSAHAAN ==================== -->
 
-  <!-- ==================== HALAMAN 2: KATALOG ARMADA MOBIL & MOTOR ==================== -->
-  <div id="view-catalog" class="hidden min-h-screen bg-slate-50 text-slate-900">
-    <!-- Navbar Katalog dengan Tombol Kembali ke Profil -->
-    <header class="sticky top-0 z-40 bg-zinc-950/95 backdrop-blur-xl border-b border-zinc-800 text-white">
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: HALAMAN KATALOG ARMADA (?halaman=armada)                      -->
+  <!-- ===================================================================== -->
+  <div id="catalog-view" class="hidden min-h-screen bg-slate-50 text-slate-900">
+    <!-- Sticky Header Katalog (Bersih, tanpa tombol WA di atas) -->
+    <header class="sticky top-0 z-40 bg-obsidian text-white border-b border-white/10">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            id="catalog-back-btn"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/90 text-xs sm:text-sm font-medium text-zinc-100 transition-colors shrink-0 active:scale-[0.98]"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
-            <span>Profil</span>
-          </button>
+        <a
+          id="back-to-profile-btn"
+          href="./"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.12] text-xs sm:text-sm font-medium text-white transition-colors shrink-0"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Profil</span>
+        </a>
 
-          <div class="min-w-0">
-            <div class="font-semibold text-sm sm:text-base tracking-tight text-white truncate">
-              Katalog Armada
-            </div>
-            <div class="text-[11px] text-zinc-400 truncate" data-company="name">
-              CV Marta Trans
-            </div>
+        <div class="text-right min-w-0">
+          <div class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+            Katalog Armada
+          </div>
+          <div class="text-[11px] text-zinc-400 truncate">
+            Marta Trans • Cisambeng, Majalengka
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Konten Utama Katalog -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-24">
-      <div class="max-w-2xl mb-8 space-y-2.5">
-        <span class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700 bg-emerald-100/80 px-3 py-1 rounded-full">
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-28">
+      <!-- Intro Katalog -->
+      <div class="max-w-2xl mb-7 sm:mb-9 space-y-2.5">
+        <span class="inline-block text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
           Armada Terawat • Majalengka
         </span>
         <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-          Pilihan Mobil &amp; Motor Siap Pakai
+          Pilihan Mobil & Motor Siap Pakai
         </h1>
         <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-          Ketuk unit untuk melihat spesifikasi lengkap, atau langsung tekan tombol <strong>Pesan Unit</strong> untuk menanyakan jadwal dan tarif terbaik via WhatsApp.
+          Ketuk unit untuk melihat spesifikasi lengkap, atau langsung tekan tombol
+          <strong class="text-slate-900">Pesan Unit</strong> untuk menanyakan jadwal dan tarif
+          terbaik via WhatsApp.
         </p>
       </div>
 
-      <!-- Kontrol Filter Tab & Pencarian -->
+      <!-- Filter Tabs & Pencarian -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-7">
-        <div id="catalog-filter-tabs" class="no-scrollbar inline-flex p-1.5 bg-slate-200/70 rounded-2xl gap-1 overflow-x-auto">
+        <div class="inline-flex p-1.5 bg-slate-200/80 rounded-2xl gap-1 overflow-x-auto no-scrollbar">
           <button
             type="button"
             data-filter="semua"
-            class="catalog-tab flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap bg-slate-900 text-white shadow-sm"
+            class="catalog-filter-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap"
           >
             <span>Semua</span>
-            <span id="count-semua" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">11</span>
+            <span class="filter-count text-xs px-2 py-0.5 rounded-full">11</span>
           </button>
           <button
             type="button"
             data-filter="mobil"
-            class="catalog-tab flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900"
+            class="catalog-filter-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap"
           >
             <span>Mobil</span>
-            <span id="count-mobil" class="text-xs px-2 py-0.5 rounded-full bg-slate-300/80 text-slate-700 font-semibold">7</span>
+            <span class="filter-count text-xs px-2 py-0.5 rounded-full">7</span>
           </button>
           <button
             type="button"
             data-filter="motor"
-            class="catalog-tab flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:text-slate-900"
+            class="catalog-filter-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap"
           >
             <span>Motor</span>
-            <span id="count-motor" class="text-xs px-2 py-0.5 rounded-full bg-slate-300/80 text-slate-700 font-semibold">4</span>
+            <span class="filter-count text-xs px-2 py-0.5 rounded-full">4</span>
           </button>
         </div>
 
-        <!-- Form Pencarian -->
         <form id="catalog-search-form" class="relative sm:w-72">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <svg
+            class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
           <input
             id="catalog-search-input"
             type="text"
             inputmode="search"
             enterkeyhint="search"
             placeholder="Cari Avanza, Brio, NMAX..."
-            class="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+            class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
           />
           <button
-            type="button"
             id="catalog-search-clear"
+            type="button"
             aria-label="Hapus pencarian"
-            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 rounded-lg"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            ✕
           </button>
         </form>
       </div>
@@ -805,69 +954,72 @@
       <!-- Grid Kartu Armada -->
       <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
 
-      <!-- Kondisi Pencarian Kosong -->
-      <div id="catalog-empty" class="hidden text-center py-14 px-4 bg-white rounded-3xl border border-dashed border-slate-300">
-        <p class="text-slate-800 font-semibold mb-1">Unit yang Anda cari tidak ditemukan</p>
-        <p class="text-sm text-slate-500 mb-4">Coba kata kunci lain atau tanyakan langsung ketersediaan unit ke admin kami.</p>
+      <!-- State Kosong Pencarian -->
+      <div
+        id="catalog-empty"
+        class="hidden text-center py-14 px-4 bg-white rounded-3xl border border-dashed border-slate-300"
+      >
+        <p class="text-slate-800 font-semibold mb-1">Unit yang dicari tidak ditemukan</p>
+        <p class="text-sm text-slate-500 mb-4">
+          Coba kata kunci lain atau tanyakan langsung ketersediaan unit ke admin kami.
+        </p>
         <button
+          id="catalog-reset-btn"
           type="button"
-          id="catalog-reset-filter"
-          class="text-sm font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-4 py-2.5 rounded-xl transition-colors"
+          class="text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-4 py-2 rounded-xl transition-colors"
         >
           Tampilkan Semua Armada
         </button>
       </div>
-
-      <!-- Catatan Footer Katalog -->
-      <div class="mt-12 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-        <p class="text-xs sm:text-sm text-slate-500">
-          Garasi Buka 24 Jam • Kec. Palasah, Kab. Majalengka • Tersedia Lepas Kunci &amp; Dengan Sopir
-        </p>
-        <button
-          type="button"
-          id="catalog-footer-back-btn"
-          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:text-emerald-700 transition-colors"
-        >
-          <span>← Kembali ke Profil Perusahaan</span>
-        </button>
-      </div>
     </main>
+
+    <!-- Footer Katalog -->
+    <footer class="border-t border-slate-200 bg-white py-6 pb-24 sm:pb-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span class="font-semibold text-slate-800">Marta Trans • Desa Cisambeng, Palasah, Majalengka</span>
+        <span>WhatsApp Resmi: 0822-1703-2488</span>
+      </div>
+    </footer>
 
     <!-- Tombol Melayang Katalog -->
     <button
+      id="open-quick-chat-btn"
       type="button"
-      id="catalog-floating-chat-btn"
-      class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-5 py-3.5 rounded-full shadow-xl shadow-emerald-600/30 transition-all"
+      class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-30 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold text-sm px-5 py-3.5 rounded-full shadow-xl shadow-emerald-600/30 transition-all"
     >
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+      </svg>
       <span>Kirim Pesan Sekarang</span>
     </button>
   </div>
 
-  <!-- ==================== MODAL DETAIL UNIT ==================== -->
+  <!-- ===================================================================== -->
+  <!-- MODAL DETAIL UNIT                                                     -->
+  <!-- ===================================================================== -->
   <div
-    id="vehicle-detail-modal"
-    class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+    id="detail-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
   >
     <div
-      id="vehicle-detail-card"
+      id="detail-modal-card"
       class="bg-white text-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col"
     >
       <div class="relative bg-white border-b border-slate-100">
         <button
+          id="close-detail-modal"
           type="button"
-          id="detail-close-btn"
           aria-label="Tutup detail unit"
-          class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors"
+          class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-semibold"
         >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          ✕
         </button>
-        <div id="detail-visual" class="w-full h-56 sm:h-64 bg-white flex items-center justify-center px-6 py-4"></div>
+        <div id="detail-visual" class="w-full h-52 sm:h-60 bg-white flex items-center justify-center p-5"></div>
       </div>
 
       <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
         <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <div class="flex items-center gap-2 mb-1.5">
             <span id="detail-category" class="text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-700"></span>
             <span id="detail-highlight" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700"></span>
           </div>
@@ -887,45 +1039,48 @@
         </div>
 
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Fasilitas &amp; Layanan</p>
-          <div id="detail-features" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Fasilitas & Layanan
+          </p>
+          <div id="detail-features" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-700"></div>
         </div>
       </div>
 
-      <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200/80">
+      <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200">
         <button
-          type="button"
           id="detail-book-btn"
-          class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all"
+          type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base transition-all"
         >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>
-          <span>Tanya Jadwal &amp; Pesan via WhatsApp</span>
+          Tanya Jadwal & Pesan via WhatsApp
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL KIRIM PESAN CEPAT WHATSAPP ==================== -->
+  <!-- ===================================================================== -->
+  <!-- MODAL FORM PESAN CEPAT WHATSAPP                                       -->
+  <!-- ===================================================================== -->
   <div
-    id="quick-chat-modal"
-    class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+    id="chat-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
   >
     <div
-      id="quick-chat-card"
+      id="chat-modal-card"
       class="bg-white text-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col"
     >
-      <div class="bg-zinc-950 text-white px-5 py-4 flex items-center justify-between gap-3">
+      <div class="bg-obsidian text-white px-5 py-4 flex items-center justify-between gap-3">
         <div>
-          <h3 class="font-bold text-base leading-tight">Kirim Pesan Sekarang</h3>
-          <p class="text-xs text-zinc-400">Langsung terhubung ke WhatsApp Admin</p>
+          <h3 class="font-bold text-base">Kirim Pesan Sekarang</h3>
+          <p class="text-xs text-zinc-400">Terhubung langsung ke WhatsApp Marta Trans</p>
         </div>
         <button
+          id="close-chat-modal"
           type="button"
-          id="chat-close-btn"
           aria-label="Tutup form pesan"
-          class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition-colors"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-zinc-200 flex items-center justify-center"
         >
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          ✕
         </button>
       </div>
 
@@ -943,17 +1098,16 @@
         </div>
 
         <div>
-          <span class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
-            Ingin Sewa Apa?
-          </span>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-chat-jenis="Mobil" class="chat-jenis-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition-all bg-slate-900 text-white border-slate-900">
-              Mobil
-            </button>
-            <button type="button" data-chat-jenis="Motor" class="chat-jenis-btn py-2.5 px-3 rounded-xl text-sm font-semibold border transition-all bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
-              Motor
-            </button>
-          </div>
+          <label for="chat-jenis" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
+            Kategori Kendaraan
+          </label>
+          <select
+            id="chat-jenis"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:border-emerald-500"
+          >
+            <option value="Mobil">Mobil</option>
+            <option value="Motor">Motor</option>
+          </select>
         </div>
 
         <div>
@@ -962,68 +1116,59 @@
           </label>
           <select
             id="chat-unit"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:border-emerald-500"
           ></select>
         </div>
 
         <div>
-          <span class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
+          <label for="chat-layanan" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
             Pilihan Layanan
-          </span>
-          <div id="chat-layanan-group" class="grid grid-cols-2 gap-2"></div>
+          </label>
+          <select
+            id="chat-layanan"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:border-emerald-500"
+          ></select>
         </div>
 
         <div>
           <label for="chat-catatan" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">
-            Rencana Jadwal / Tujuan (Opsional)
+            Rencana Jadwal / Rute (Opsional)
           </label>
           <textarea
             id="chat-catatan"
             rows="2"
-            placeholder="Contoh: Besok pagi jam 08.00, pemakaian 2 hari..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 resize-none focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            placeholder="Contoh: Untuk besok pagi jam 08.00, pemakaian 2 hari..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 resize-none focus:outline-none focus:border-emerald-500"
           ></textarea>
         </div>
 
         <button
           type="submit"
-          class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition-all"
+          class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/20 transition-all"
         >
-          <span>Lanjut ke WhatsApp</span>
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+          Lanjut ke WhatsApp →
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== SCRIPT LENGKAP & INTERAKTIF ==================== -->
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT INTERAKTIF & NAVIGASI HALAMAN                              -->
+  <!-- ===================================================================== -->
   <script>
     (function () {
-      'use strict';
-
       try {
-        /**
-         * 1. KONFIGURASI PERUSAHAAN
-         * Ubah nomor WhatsApp, jam layanan, alamat, atau Maps cukup dari sini.
-         */
-        const COMPANY_CONFIG = {
-          name: 'CV Marta Trans',
-          locationShort: 'Palasah • Majalengka',
-          fullAddress: 'Kecamatan Palasah, Kabupaten Majalengka, Jawa Barat',
-          operatingHours: 'Garasi Buka 24 Jam',
-          adminHoursNote:
-            'Untuk konsultasi dan penjadwalan via WhatsApp, pesan Anda akan segera kami respons pada jam aktif layanan.',
+        // Konfigurasi utama Marta Trans
+        const COMPANY = {
+          name: 'Marta Trans',
           whatsappNumber: '6282217032488',
           displayPhone: '0822-1703-2488',
-          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=CV+Marta+Trans+Palasah+Majalengka',
-          defaultWaMessage:
-            'Halo admin CV Marta Trans, saya ingin menanyakan informasi lebih lanjut mengenai rental mobil/motor.',
+          generalMessage:
+            'Halo admin Marta Trans, saya ingin menanyakan informasi sewa mobil / motor di Majalengka.',
         };
 
-        /**
-         * 2. DATA ARMADA MOBIL & MOTOR
-         * Isi `imageUrl` dengan nama/path foto asli berlatar putih (misal: 'foto/avanza.webp') jika sudah tersedia.
-         */
+        // Data 11 unit armada (7 Mobil + 4 Motor)
+        // Isi `imageUrl` nanti jika ingin memasang foto asli berlatar putih
         const FLEET_DATA = [
           {
             id: 'avanza-new',
@@ -1031,12 +1176,12 @@
             type: 'mobil',
             category: 'Mobil Keluarga',
             shape: 'mpv',
-            colorAccent: '#334155',
+            accent: '#334155',
             capacity: '7 Penumpang',
             transmission: 'Manual / Matic',
             highlight: 'Favorit Keluarga',
             description:
-              'Kabin lega dengan AC double blower yang dingin dan suspensi empuk. Pilihan paling populer untuk perjalanan keluarga maupun dinas luar kota.',
+              'Kabin lega dengan AC double blower dingin dan suspensi empuk. Pilihan favorit untuk perjalanan keluarga maupun agenda kerja luar kota.',
             features: ['AC Double Blower Dingin', 'Kabin Luas 3 Baris', 'Bagasi Fleksibel', 'Opsi Lepas Kunci / Sopir'],
             imageUrl: '',
           },
@@ -1046,12 +1191,12 @@
             type: 'mobil',
             category: 'Mobil Keluarga',
             shape: 'mpv',
-            colorAccent: '#1e3a8a',
+            accent: '#1e3a8a',
             capacity: '7 Penumpang',
             transmission: 'Manual / Matic',
             highlight: 'Irit & Responsif',
             description:
-              'Tarikan mesin bertenaga namun tetap hemat bahan bakar. Nyaman dikendarai di perkotaan maupun jalur luar kota yang menanjak.',
+              'Tarikan mesin bertenaga namun tetap hemat bahan bakar. Nyaman dikendarai di jalur perkotaan maupun rute luar kota.',
             features: ['Konsumsi BBM Efisien', 'Posisi Duduk Nyaman', 'Audio Bluetooth / USB', 'Opsi Lepas Kunci / Sopir'],
             imageUrl: '',
           },
@@ -1061,12 +1206,12 @@
             type: 'mobil',
             category: 'Mobil Keluarga Ekonomis',
             shape: 'mpv',
-            colorAccent: '#475569',
+            accent: '#475569',
             capacity: '7 Penumpang',
             transmission: 'Manual',
             highlight: 'Paling Hemat',
             description:
-              'Solusi ekonomis untuk rombongan kecil dan mobilitas harian. Lincah melewati jalan sempit dengan efisiensi bahan bakar yang terjaga.',
+              'Solusi ekonomis untuk rombongan kecil dan mobilitas harian. Lincah dengan efisiensi bahan bakar yang sangat terjaga.',
             features: ['Sangat Irit BBM', 'Muat Hingga 7 Orang', 'Perawatan Rutin Garasi', 'Opsi Lepas Kunci / Sopir'],
             imageUrl: '',
           },
@@ -1076,12 +1221,12 @@
             type: 'mobil',
             category: 'Mobil Keluarga Nyaman',
             shape: 'mpv',
-            colorAccent: '#0f172a',
+            accent: '#0f172a',
             capacity: '7 Penumpang',
             transmission: 'Manual / Matic',
             highlight: 'Suspensi Empuk',
             description:
-              'Terkenal dengan bantingan suspensi selembut sedan dan kabin yang senyap. Cocok untuk perjalanan jarak jauh bersama keluarga.',
+              'Bantingan suspensi selembut sedan dengan kabin yang senyap. Cocok untuk perjalanan jarak jauh bersama orang tua dan anak-anak.',
             features: ['Kabin Senyap & Rapi', 'Suspensi Sangat Empuk', 'Interior Bersih Wangi', 'Opsi Lepas Kunci / Sopir'],
             imageUrl: '',
           },
@@ -1091,12 +1236,12 @@
             type: 'mobil',
             category: 'Minibus / Rombongan',
             shape: 'boxy',
-            colorAccent: '#64748b',
+            accent: '#64748b',
             capacity: '8 Penumpang',
             transmission: 'Manual',
             highlight: 'Kabin Super Lega',
             description:
-              'Pintu geser (sliding door) praktis dengan atap tinggi dan ruang kaki ekstra luas. Ideal untuk membawa banyak koper atau antar-jemput bandara.',
+              'Pintu geser praktis dengan atap tinggi dan ruang kaki ekstra luas. Ideal membawa banyak koper atau antar-jemput Bandara Kertajati.',
             features: ['Pintu Geser Praktis', 'Kapasitas 8 Penumpang', 'Bagasi Ekstra Besar', 'Opsi Lepas Kunci / Sopir'],
             imageUrl: '',
           },
@@ -1106,12 +1251,12 @@
             type: 'mobil',
             category: 'City Car',
             shape: 'hatchback',
-            colorAccent: '#dc2626',
+            accent: '#dc2626',
             capacity: '5 Penumpang',
             transmission: 'Manual / Matic',
             highlight: 'Lincah & Stylish',
             description:
-              'Ringkas, gesit, dan mudah diparkir. Sangat pas untuk keperluan kerja, perjalanan berdua, atau mobilitas cepat sehari-hari.',
+              'Ringkas, gesit, dan mudah diparkir. Sangat pas untuk keperluan kerja, kunjungan singkat, atau mobilitas cepat di dalam kota.',
             features: ['Gesit & Mudah Parkir', 'BBM Sangat Irit', 'Interior Modern', 'Opsi Lepas Kunci / Sopir'],
             imageUrl: '',
           },
@@ -1121,12 +1266,12 @@
             type: 'mobil',
             category: 'Mobil Keluarga Premium',
             shape: 'suv',
-            colorAccent: '#1e293b',
+            accent: '#1e293b',
             capacity: '7 Penumpang',
             transmission: 'Manual / Matic',
             highlight: 'Kelas Eksekutif',
             description:
-              'Kenyamanan kelas atas untuk tamu VIP, perjalanan bisnis, kunjungan kerja, maupun wisata keluarga jarak jauh dengan performa tangguh.',
+              'Kenyamanan kelas atas untuk tamu VIP, perjalanan dinas, maupun wisata keluarga jarak jauh dengan performa mesin tangguh.',
             features: ['Kabin Eksekutif Luas', 'Tenaga Mesin Tangguh', 'Cocok Tamu VIP / Dinas', 'Tersedia Paket + Sopir'],
             imageUrl: '',
           },
@@ -1136,12 +1281,12 @@
             type: 'motor',
             category: 'Matic Harian',
             shape: 'scooter',
-            colorAccent: '#0f172a',
+            accent: '#334155',
             capacity: '2 Orang',
             transmission: 'Matic 110cc',
             highlight: 'Paling Praktis',
             description:
-              'Ringan, lincah, dan super irit bensin. Pilihan favorit untuk urusan kerja harian, kunjungan singkat, atau keliling wisata Majalengka.',
+              'Ringan, lincah, dan super irit bensin. Pilihan favorit untuk urusan kerja harian maupun keliling wisata alam Majalengka.',
             features: ['Termasuk 2 Helm SNI', 'Jas Hujan Tersedia', 'BBM Super Irit', 'Tarif Harian / Mingguan'],
             imageUrl: '',
           },
@@ -1151,12 +1296,12 @@
             type: 'motor',
             category: 'Matic Stylish',
             shape: 'scooter',
-            colorAccent: '#b45309',
+            accent: '#b45309',
             capacity: '2 Orang',
             transmission: 'Matic 110cc',
             highlight: 'Nyaman & Elegan',
             description:
-              'Desain klasik modern dengan ban tubeless lebar yang stabil. Nyaman dikendarai santai sekaligus menarik dipakai berwisata.',
+              'Desain klasik modern dengan ban tubeless lebar yang stabil. Nyaman dikendarai santai di dalam kota maupun ke tempat wisata.',
             features: ['Termasuk 2 Helm SNI', 'Bagasi Luas', 'Ban Lebar Stabil', 'Tarif Harian / Mingguan'],
             imageUrl: '',
           },
@@ -1166,7 +1311,7 @@
             type: 'motor',
             category: 'Matic Bertenaga',
             shape: 'vario',
-            colorAccent: '#1e293b',
+            accent: '#1e293b',
             capacity: '2 Orang',
             transmission: 'Matic 125/160cc',
             highlight: 'Kuat di Tanjakan',
@@ -1181,950 +1326,685 @@
             type: 'motor',
             category: 'Maxi Scooter',
             shape: 'maxi',
-            colorAccent: '#0f172a',
+            accent: '#0f172a',
             capacity: '2 Orang',
             transmission: 'Matic 155cc',
             highlight: 'Paling Nyaman',
             description:
-              'Jok empuk dan posisi kaki rileks untuk perjalanan tanpa pegal. Ideal untuk perjalanan santai, dinas solo, atau tamu luar kota.',
+              'Jok empuk dan posisi kaki rileks untuk perjalanan tanpa pegal. Ideal untuk perjalanan dinas solo atau touring santai.',
             features: ['Termasuk 2 Helm SNI', 'Posisi Berkendara Rileks', 'Bagasi Muat Helm', 'Tarif Harian / Mingguan'],
             imageUrl: '',
           },
         ];
 
-        function buildWaUrl(customMessage) {
-          const text = encodeURIComponent(customMessage || COMPANY_CONFIG.defaultWaMessage);
-          return 'https://wa.me/' + COMPANY_CONFIG.whatsappNumber + '?text=' + text;
+        function buildWaUrl(text) {
+          return 'https://wa.me/' + COMPANY.whatsappNumber + '?text=' + encodeURIComponent(text);
         }
 
-        function escapeHtml(str) {
-          return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
-        }
-
-        /**
-         * 3. SINKRONISASI DATA PERUSAHAAN KE DOM
-         */
-        document.querySelectorAll('[data-company]').forEach(function (el) {
-          const key = el.getAttribute('data-company');
-          if (key && Object.prototype.hasOwnProperty.call(COMPANY_CONFIG, key)) {
-            el.textContent = COMPANY_CONFIG[key];
-          }
+        // Pasang tautan WhatsApp umum & tahun footer
+        var generalWaUrl = buildWaUrl(COMPANY.generalMessage);
+        document.querySelectorAll('[data-wa-general="true"]').forEach(function (el) {
+          el.setAttribute('href', generalWaUrl);
         });
+        var footerYear = document.getElementById('footer-year');
+        if (footerYear) footerYear.textContent = new Date().getFullYear();
 
-        const waDirectUrl = buildWaUrl();
-        document.querySelectorAll('[data-wa-direct="true"]').forEach(function (link) {
-          link.setAttribute('href', waDirectUrl);
-        });
+        // Menu Mobile Profil
+        var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        var mobileMenuPanel = document.getElementById('mobile-menu-panel');
+        var menuIconOpen = document.getElementById('menu-icon-open');
+        var menuIconClose = document.getElementById('menu-icon-close');
 
-        const phoneLargeEl = document.getElementById('contact-phone-large');
-        if (phoneLargeEl) {
-          phoneLargeEl.setAttribute('href', 'tel:+' + COMPANY_CONFIG.whatsappNumber);
+        function setMobileMenu(open) {
+          if (!mobileMenuPanel || !mobileMenuBtn) return;
+          mobileMenuPanel.classList.toggle('hidden', !open);
+          mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (menuIconOpen) menuIconOpen.classList.toggle('hidden', open);
+          if (menuIconClose) menuIconClose.classList.toggle('hidden', !open);
         }
 
-        const mapsBtnEl = document.getElementById('contact-maps-btn');
-        if (mapsBtnEl) {
-          mapsBtnEl.setAttribute('href', COMPANY_CONFIG.mapsUrl);
-        }
-
-        const footerYearEl = document.getElementById('footer-year');
-        if (footerYearEl) {
-          footerYearEl.textContent = String(new Date().getFullYear());
-        }
-
-        /**
-         * 4. MENU NAVIGASI MOBILE & SCROLL KE ATAS
-         */
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
-        const menuIconBars = document.getElementById('menu-icon-bars');
-        const menuIconClose = document.getElementById('menu-icon-close');
-
-        function setMobileMenu(isOpen) {
-          if (!mobileMenuBtn || !mobileNavDrawer) return;
-          mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          mobileNavDrawer.classList.toggle('hidden', !isOpen);
-          if (menuIconBars) menuIconBars.classList.toggle('hidden', isOpen);
-          if (menuIconClose) menuIconClose.classList.toggle('hidden', !isOpen);
-        }
-
-        if (mobileMenuBtn && mobileNavDrawer) {
+        if (mobileMenuBtn) {
           mobileMenuBtn.addEventListener('click', function () {
-            const isCurrentlyHidden = mobileNavDrawer.classList.contains('hidden');
-            setMobileMenu(isCurrentlyHidden);
-          });
-
-          document.querySelectorAll('.mobile-nav-item').forEach(function (item) {
-            item.addEventListener('click', function () {
-              setMobileMenu(false);
-            });
+            var isOpen = mobileMenuPanel && !mobileMenuPanel.classList.contains('hidden');
+            setMobileMenu(!isOpen);
           });
         }
 
-        function scrollToTop() {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          setMobileMenu(false);
-        }
-
-        const brandTopBtn = document.getElementById('brand-top-btn');
-        if (brandTopBtn) brandTopBtn.addEventListener('click', scrollToTop);
-
-        const backToTopBtn = document.getElementById('back-to-top-btn');
-        if (backToTopBtn) backToTopBtn.addEventListener('click', scrollToTop);
-
-        /**
-         * 5. TOMBOL SALIN NOMOR WHATSAPP
-         */
-        const copyPhoneBtn = document.getElementById('copy-phone-btn');
-        const copyPhoneLabel = document.getElementById('copy-phone-label');
-        let copyResetTimer = null;
-
-        function copyTextFallback(text) {
-          const tempInput = document.createElement('textarea');
-          tempInput.value = text;
-          tempInput.setAttribute('readonly', '');
-          tempInput.style.position = 'fixed';
-          tempInput.style.top = '-9999px';
-          tempInput.style.left = '-9999px';
-          document.body.appendChild(tempInput);
-          tempInput.select();
-          tempInput.setSelectionRange(0, tempInput.value.length);
-          let ok = false;
-          try {
-            ok = document.execCommand('copy');
-          } catch (copyErr) {
-            ok = false;
-          }
-          document.body.removeChild(tempInput);
-          return ok;
-        }
-
-        if (copyPhoneBtn && copyPhoneLabel) {
-          copyPhoneBtn.addEventListener('click', function () {
-            const rawNumber = COMPANY_CONFIG.displayPhone.replace(/[^0-9]/g, '');
-            const copied = copyTextFallback(rawNumber);
-            copyPhoneLabel.textContent = copied ? 'Nomor Tersalin ✓' : COMPANY_CONFIG.displayPhone;
-            copyPhoneBtn.classList.add('border-emerald-400', 'text-emerald-300');
-
-            if (copyResetTimer) clearTimeout(copyResetTimer);
-            copyResetTimer = setTimeout(function () {
-              copyPhoneLabel.textContent = 'Salin Nomor WA';
-              copyPhoneBtn.classList.remove('border-emerald-400', 'text-emerald-300');
-            }, 2200);
+        document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+          link.addEventListener('click', function () {
+            setMobileMenu(false);
           });
+        });
+
+        // Salin Nomor WhatsApp (aman di iFrame dengan document.execCommand)
+        var copyBtn = document.getElementById('copy-wa-btn');
+        var toastNotice = document.getElementById('toast-notice');
+        var toastTimer = null;
+
+        function showToast(msg) {
+          if (!toastNotice) return;
+          toastNotice.textContent = msg;
+          toastNotice.classList.remove('opacity-0', '-translate-y-2');
+          toastNotice.classList.add('opacity-100', 'translate-y-0');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toastNotice.classList.add('opacity-0', '-translate-y-2');
+            toastNotice.classList.remove('opacity-100', 'translate-y-0');
+          }, 2400);
         }
 
-        /**
-         * 6. EFEK TEKS MANIFESTO MENYALA KATA DEMI KATA SAAT SCROLL
-         */
-        const manifestoEl = document.getElementById('scroll-manifesto');
-        const manifestoWords = [];
-
-        if (manifestoEl) {
-          const rawText = manifestoEl.getAttribute('data-text') || manifestoEl.textContent || '';
-          const tokens = rawText.trim().split(/\s+/);
-          manifestoEl.textContent = '';
-
-          tokens.forEach(function (word, idx) {
-            const span = document.createElement('span');
-            span.className = 'scroll-word';
-            span.textContent = word + (idx < tokens.length - 1 ? ' ' : '');
-            manifestoEl.appendChild(span);
-            manifestoWords.push(span);
-          });
-        }
-
-        function updateManifestoHighlight() {
-          if (!manifestoEl || manifestoWords.length === 0) return;
-          const rect = manifestoEl.getBoundingClientRect();
-          const vh = window.innerHeight || document.documentElement.clientHeight;
-          const startPoint = vh * 0.88;
-          const endPoint = vh * 0.25;
-          const progress = Math.min(1, Math.max(0, (startPoint - rect.top) / (startPoint - endPoint)));
-          const litCount = Math.ceil(progress * manifestoWords.length);
-
-          for (let i = 0; i < manifestoWords.length; i++) {
-            if (i < litCount) {
-              manifestoWords[i].classList.add('is-lit');
-            } else {
-              manifestoWords[i].classList.remove('is-lit');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            var tempInput = document.createElement('input');
+            tempInput.value = COMPANY.displayPhone;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+              document.execCommand('copy');
+              showToast('Nomor WA ' + COMPANY.displayPhone + ' disalin');
+            } catch (e) {
+              showToast('Nomor WA: ' + COMPANY.displayPhone);
             }
-          }
+            document.body.removeChild(tempInput);
+          });
         }
 
-        /**
-         * 7. ANIMASI MUNCUL SAAT SCROLL (REVEAL-UP)
-         */
-        const revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal-up'));
+        // Pecah teks Manifesto menjadi span per kata untuk efek menyala saat scroll
+        var manifestoEl = document.getElementById('manifesto-text');
+        var manifestoSpans = [];
+        if (manifestoEl) {
+          var words = manifestoEl.textContent.trim().split(/\s+/);
+          manifestoEl.innerHTML = words
+            .map(function (w) {
+              return '<span class="manifesto-word">' + w + '</span>';
+            })
+            .join(' ');
+          manifestoSpans = Array.prototype.slice.call(manifestoEl.querySelectorAll('.manifesto-word'));
+        }
 
-        function revealVisibleElements() {
-          const vh = window.innerHeight || document.documentElement.clientHeight;
+        // Efek scroll: progress bar, reveal-up, dan manifesto word lighting
+        var scrollProgressEl = document.getElementById('scroll-progress');
+        var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal-up'));
+
+        function handleScroll() {
+          var scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+          var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          if (scrollProgressEl && docHeight > 0) {
+            var pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+            scrollProgressEl.style.width = pct + '%';
+          }
+
+          var vh = window.innerHeight || 700;
           revealEls.forEach(function (el) {
-            if (el.classList.contains('is-visible')) return;
-            const rect = el.getBoundingClientRect();
-            if (rect.top <= vh * 0.96) {
+            var rect = el.getBoundingClientRect();
+            if (rect.top < vh * 0.92) {
               el.classList.add('is-visible');
             }
           });
-        }
 
-        if (revealEls.length > 0 && 'IntersectionObserver' in window) {
-          document.documentElement.classList.add('js-animate');
-
-          const revealObserver = new IntersectionObserver(
-            function (entries, observer) {
-              entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add('is-visible');
-                  observer.unobserve(entry.target);
-                }
-              });
-            },
-            { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
-          );
-
-          revealEls.forEach(function (el) {
-            revealObserver.observe(el);
-          });
-
-          revealVisibleElements();
-        }
-
-        /**
-         * 8. GARIS PROGRES SCROLL, TOMBOL MELAYANG & NAVIGASI BAB AKTIF
-         */
-        const progressBar = document.getElementById('scroll-progress-bar');
-        const floatingCtaBtn = document.getElementById('floating-cta-btn');
-        const navChapters = document.querySelectorAll('.nav-chapter');
-        const sections = ['tentang', 'armada', 'kontak']
-          .map(function (id) {
-            return document.getElementById(id);
-          })
-          .filter(Boolean);
-
-        const viewProfile = document.getElementById('view-profile');
-        const viewCatalog = document.getElementById('view-catalog');
-        const pageLoader = document.getElementById('page-transition-loader');
-
-        const canUseRealPageLoad =
-          window.self === window.top &&
-          (window.location.protocol === 'http:' || window.location.protocol === 'https:');
-
-        function showPageLoader() {
-          if (pageLoader) pageLoader.classList.add('is-active');
-        }
-
-        function hidePageLoader() {
-          if (pageLoader) pageLoader.classList.remove('is-active');
-        }
-
-        function isCatalogActive() {
-          const params = new URLSearchParams(window.location.search);
-          return params.get('halaman') === 'armada' || window.location.hash === '#katalog-armada';
-        }
-
-        function handleScroll() {
-          if (isCatalogActive()) return;
-
-          const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-          const docHeight =
-            (document.documentElement.scrollHeight || 0) -
-            (window.innerHeight || document.documentElement.clientHeight || 0);
-
-          if (progressBar && docHeight > 0) {
-            const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
-            progressBar.style.width = pct + '%';
+          if (manifestoEl && manifestoSpans.length > 0) {
+            var mRect = manifestoEl.getBoundingClientRect();
+            var start = vh * 0.85;
+            var end = vh * 0.22;
+            var ratio = (start - mRect.top) / (start - end);
+            ratio = Math.max(0, Math.min(1, ratio));
+            var litCount = Math.round(ratio * manifestoSpans.length);
+            manifestoSpans.forEach(function (span, idx) {
+              if (idx < litCount) {
+                span.classList.add('is-lit');
+              } else {
+                span.classList.remove('is-lit');
+              }
+            });
           }
-
-          if (floatingCtaBtn) {
-            const showFloat = scrollTop > 420;
-            floatingCtaBtn.classList.toggle('opacity-0', !showFloat);
-            floatingCtaBtn.classList.toggle('translate-y-4', !showFloat);
-            floatingCtaBtn.classList.toggle('pointer-events-none', !showFloat);
-          }
-
-          let activeId = '';
-          const vh = window.innerHeight || document.documentElement.clientHeight;
-          sections.forEach(function (sec) {
-            const rect = sec.getBoundingClientRect();
-            if (rect.top <= vh * 0.45 && rect.bottom >= 80) {
-              activeId = sec.id;
-            }
-          });
-
-          navChapters.forEach(function (link) {
-            const secId = link.getAttribute('data-nav-section');
-            if (!secId) return;
-            const isActive = secId === activeId;
-            link.classList.toggle('text-white', isActive);
-            link.classList.toggle('text-zinc-400', !isActive);
-          });
-
-          updateManifestoHighlight();
-          revealVisibleElements();
         }
 
         window.addEventListener('scroll', handleScroll, { passive: true });
         window.addEventListener('resize', handleScroll, { passive: true });
 
-        /**
-         * 9. ILUSTRASI STUDIO BERLATAR PUTIH & RENDER KATALOG ARMADA
-         */
-        function getVehicleVisualHtml(vehicle) {
-          if (vehicle.imageUrl) {
+        // Generator ilustrasi studio kendaraan berlatar putih (SVG Inline)
+        function createVehicleVisualHtml(v) {
+          if (v.imageUrl) {
             return (
               '<img src="' +
-              escapeHtml(vehicle.imageUrl) +
+              v.imageUrl +
               '" alt="' +
-              escapeHtml(vehicle.name) +
-              '" class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105" loading="lazy" />'
+              v.name +
+              '" class="max-h-full max-w-full object-contain" loading="lazy" />'
             );
           }
 
-          const accent = vehicle.colorAccent || '#1e293b';
-          const gradBody = 'body-' + vehicle.id;
-          const gradGlass = 'glass-' + vehicle.id;
-
-          if (vehicle.shape === 'boxy') {
+          if (v.shape === 'boxy') {
             return (
               '<svg viewBox="0 0 320 170" class="w-full h-full max-w-[260px]" aria-hidden="true">' +
-              '<defs>' +
-              '<linearGradient id="' + gradBody + '" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/>' +
-              '</linearGradient>' +
-              '<linearGradient id="' + gradGlass + '" x1="0" y1="0" x2="1" y2="1">' +
-              '<stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/>' +
-              '</linearGradient>' +
-              '</defs>' +
-              '<ellipse cx="160" cy="143" rx="122" ry="11" fill="#0f172a" opacity="0.1"/>' +
-              '<path d="M46 125 L46 66 C46 53 55 46 69 46 L214 46 C228 46 239 53 246 66 L263 88 C272 92 278 99 278 110 L278 124 C278 130 273 133 266 133 L58 133 C50 133 46 130 46 125 Z" fill="url(#' + gradBody + ')" stroke="#94a3b8" stroke-width="1.6"/>' +
-              '<path d="M126 50 L126 129 M192 50 L192 129 M64 95 L254 95" stroke="#cbd5e1" stroke-width="1.2"/>' +
-              '<path d="M62 56 L118 56 L118 86 L58 86 Z M132 56 L186 56 L186 86 L132 86 Z M198 56 L225 56 C232 56 237 61 244 74 L250 86 L198 86 Z" fill="url(#' + gradGlass + ')"/>' +
-              '<path d="M265 98 L277 101 L277 112 L263 111 Z" fill="#fef08a" stroke="#eab308" stroke-width="1"/>' +
+              '<ellipse cx="160" cy="143" rx="120" ry="10" fill="#0f172a" opacity="0.1"/>' +
+              '<path d="M46 125 L46 66 C46 53 55 46 69 46 L214 46 C228 46 239 53 246 66 L263 88 C272 92 278 99 278 110 L278 124 C278 130 273 133 266 133 L58 133 C50 133 46 130 46 125 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>' +
+              '<path d="M62 56 L118 56 L118 86 L58 86 Z M132 56 L186 56 L186 86 L132 86 Z M198 56 L225 56 C232 56 237 61 244 74 L250 86 L198 86 Z" fill="#1e293b"/>' +
+              '<path d="M265 98 L277 101 L277 112 L263 111 Z" fill="#fef08a"/>' +
               '<rect x="46" y="96" width="8" height="18" rx="2" fill="#ef4444"/>' +
-              '<circle cx="96" cy="130" r="20" fill="#1e293b"/><circle cx="96" cy="130" r="11" fill="#e2e8f0"/><circle cx="96" cy="130" r="4" fill="#64748b"/>' +
-              '<circle cx="232" cy="130" r="20" fill="#1e293b"/><circle cx="232" cy="130" r="11" fill="#e2e8f0"/><circle cx="232" cy="130" r="4" fill="#64748b"/>' +
+              '<circle cx="96" cy="130" r="20" fill="#0f172a"/><circle cx="96" cy="130" r="11" fill="#e2e8f0"/>' +
+              '<circle cx="232" cy="130" r="20" fill="#0f172a"/><circle cx="232" cy="130" r="11" fill="#e2e8f0"/>' +
               '</svg>'
             );
           }
 
-          if (vehicle.shape === 'hatchback') {
+          if (v.shape === 'hatchback') {
             return (
               '<svg viewBox="0 0 320 170" class="w-full h-full max-w-[255px]" aria-hidden="true">' +
-              '<defs>' +
-              '<linearGradient id="' + gradBody + '" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#ef4444"/><stop offset="65%" stop-color="#dc2626"/><stop offset="100%" stop-color="#991b1b"/>' +
-              '</linearGradient>' +
-              '<linearGradient id="' + gradGlass + '" x1="0" y1="0" x2="1" y2="1">' +
-              '<stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/>' +
-              '</linearGradient>' +
-              '</defs>' +
-              '<ellipse cx="160" cy="142" rx="112" ry="10" fill="#0f172a" opacity="0.1"/>' +
-              '<path d="M58 124 L62 96 L82 64 C90 54 102 51 118 51 L178 51 C198 51 214 60 228 79 L262 90 C271 94 275 101 275 112 L275 124 C275 129 270 132 262 132 L68 132 C61 132 58 129 58 124 Z" fill="url(#' + gradBody + ')"/>' +
-              '<path d="M84 93 Q165 86 258 98" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.5" fill="none"/>' +
-              '<path d="M90 66 C96 59 105 58 117 58 L149 58 L149 85 L78 85 Z M157 58 L178 58 C193 58 205 65 218 85 L157 85 Z" fill="url(#' + gradGlass + ')"/>' +
+              '<ellipse cx="160" cy="142" rx="110" ry="10" fill="#0f172a" opacity="0.1"/>' +
+              '<path d="M58 124 L62 96 L82 64 C90 54 102 51 118 51 L178 51 C198 51 214 60 228 79 L262 90 C271 94 275 101 275 112 L275 124 C275 129 270 132 262 132 L68 132 C61 132 58 129 58 124 Z" fill="#dc2626"/>' +
+              '<path d="M90 66 C96 59 105 58 117 58 L149 58 L149 85 L78 85 Z M157 58 L178 58 C193 58 205 65 218 85 L157 85 Z" fill="#0f172a"/>' +
               '<path d="M254 98 L273 102 L272 112 L250 110 Z" fill="#fef9c3"/>' +
-              '<path d="M60 94 L71 94 L68 109 L59 108 Z" fill="#fecaca"/>' +
-              '<circle cx="104" cy="129" r="19" fill="#0f172a"/><circle cx="104" cy="129" r="11" fill="#e2e8f0"/><circle cx="104" cy="129" r="4" fill="#334155"/>' +
-              '<circle cx="228" cy="129" r="19" fill="#0f172a"/><circle cx="228" cy="129" r="11" fill="#e2e8f0"/><circle cx="228" cy="129" r="4" fill="#334155"/>' +
+              '<circle cx="104" cy="129" r="19" fill="#0f172a"/><circle cx="104" cy="129" r="11" fill="#e2e8f0"/>' +
+              '<circle cx="228" cy="129" r="19" fill="#0f172a"/><circle cx="228" cy="129" r="11" fill="#e2e8f0"/>' +
               '</svg>'
             );
           }
 
-          if (vehicle.shape === 'suv') {
+          if (v.shape === 'suv') {
             return (
               '<svg viewBox="0 0 320 170" class="w-full h-full max-w-[265px]" aria-hidden="true">' +
-              '<defs>' +
-              '<linearGradient id="' + gradBody + '" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0%" stop-color="#334155"/><stop offset="55%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/>' +
-              '</linearGradient>' +
-              '</defs>' +
-              '<ellipse cx="160" cy="144" rx="128" ry="11" fill="#0f172a" opacity="0.12"/>' +
-              '<path d="M38 124 L42 86 L58 56 C65 48 76 46 92 46 L192 46 C210 46 226 56 240 76 L274 87 C282 91 286 98 286 110 L286 123 C286 129 281 132 274 132 L48 132 C41 132 38 129 38 124 Z" fill="url(#' + gradBody + ')"/>' +
-              '<path d="M52 91 Q165 83 272 95" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="2" fill="none"/>' +
-              '<path d="M66 60 C72 54 81 53 94 53 L125 53 L125 82 L55 82 Z M133 53 L184 53 L184 82 L133 82 Z M192 53 L199 53 C211 53 221 61 232 82 L192 82 Z" fill="#64748b" opacity="0.45"/>' +
+              '<ellipse cx="160" cy="144" rx="125" ry="11" fill="#0f172a" opacity="0.12"/>' +
+              '<path d="M38 124 L42 86 L58 56 C65 48 76 46 92 46 L192 46 C210 46 226 56 240 76 L274 87 C282 91 286 98 286 110 L286 123 C286 129 281 132 274 132 L48 132 C41 132 38 129 38 124 Z" fill="#1e293b"/>' +
+              '<path d="M66 60 C72 54 81 53 94 53 L125 53 L125 82 L55 82 Z M133 53 L184 53 L184 82 L133 82 Z M192 53 L199 53 C211 53 221 61 232 82 L192 82 Z" fill="#64748b" opacity="0.5"/>' +
               '<path d="M266 96 L284 100 L283 110 L262 108 Z" fill="#fef08a"/>' +
-              '<rect x="40" y="92" width="11" height="14" rx="2" fill="#ef4444"/>' +
-              '<circle cx="94" cy="130" r="21" fill="#020617"/><circle cx="94" cy="130" r="12" fill="#cbd5e1"/><circle cx="94" cy="130" r="4.5" fill="#1e293b"/>' +
-              '<circle cx="238" cy="130" r="21" fill="#020617"/><circle cx="238" cy="130" r="12" fill="#cbd5e1"/><circle cx="238" cy="130" r="4.5" fill="#1e293b"/>' +
+              '<circle cx="94" cy="130" r="21" fill="#020617"/><circle cx="94" cy="130" r="12" fill="#cbd5e1"/>' +
+              '<circle cx="238" cy="130" r="21" fill="#020617"/><circle cx="238" cy="130" r="12" fill="#cbd5e1"/>' +
               '</svg>'
             );
           }
 
-          if (vehicle.shape === 'scooter' || vehicle.shape === 'vario' || vehicle.shape === 'maxi') {
-            const isMaxi = vehicle.shape === 'maxi';
-            const isVario = vehicle.shape === 'vario';
-            const bodyMain =
-              vehicle.id === 'honda-scoopy'
-                ? '#d97706'
-                : isMaxi
-                ? '#0f172a'
-                : isVario
-                ? '#1e293b'
-                : '#334155';
-            const wheelR = isMaxi ? 23 : 20;
-            const rimR = isMaxi ? 13 : 11;
-            const bodyPath = isMaxi
-              ? 'M68 86 C76 74 102 72 134 78 L156 106 L186 106 L196 62 L214 68 C222 76 226 94 222 108 L194 122 L124 122 L76 104 Z'
-              : 'M72 86 C82 76 108 75 136 82 L152 110 L182 110 L194 64 L208 70 C216 78 218 94 214 108 L188 120 L122 120 L78 102 Z';
-            const seatPath = isMaxi
-              ? 'M78 79 C96 72 124 72 148 84 L144 92 L78 86 Z'
-              : 'M82 81 C100 75 124 76 144 84 L140 90 L82 86 Z';
-            const windshield = isMaxi
-              ? '<path d="M194 62 C202 44 212 36 220 38 L216 64 Z" fill="#334155" opacity="0.6"/>'
-              : '';
-
+          if (v.shape === 'scooter' || v.shape === 'vario' || v.shape === 'maxi') {
+            var isMaxi = v.shape === 'maxi';
+            var color = v.accent || '#334155';
             return (
-              '<svg viewBox="0 0 300 170" class="w-full h-full max-w-[230px]" aria-hidden="true">' +
-              '<ellipse cx="150" cy="144" rx="92" ry="10" fill="#0f172a" opacity="0.1"/>' +
-              '<circle cx="92" cy="122" r="' + wheelR + '" fill="#0f172a"/><circle cx="92" cy="122" r="' + rimR + '" fill="#cbd5e1"/><circle cx="92" cy="122" r="4" fill="#334155"/>' +
-              '<circle cx="212" cy="122" r="' + wheelR + '" fill="#0f172a"/><circle cx="212" cy="122" r="' + rimR + '" fill="#cbd5e1"/><circle cx="212" cy="122" r="4" fill="#334155"/>' +
-              '<path d="M90 120 L138 114 L140 125 L92 128 Z" fill="#475569"/>' +
+              '<svg viewBox="0 0 300 170" class="w-full h-full max-w-[225px]" aria-hidden="true">' +
+              '<ellipse cx="150" cy="144" rx="90" ry="10" fill="#0f172a" opacity="0.1"/>' +
+              '<circle cx="92" cy="122" r="' + (isMaxi ? 23 : 20) + '" fill="#0f172a"/><circle cx="92" cy="122" r="' + (isMaxi ? 13 : 11) + '" fill="#cbd5e1"/>' +
+              '<circle cx="212" cy="122" r="' + (isMaxi ? 23 : 20) + '" fill="#0f172a"/><circle cx="212" cy="122" r="' + (isMaxi ? 13 : 11) + '" fill="#cbd5e1"/>' +
               '<path d="M192 64 L212 122" stroke="#64748b" stroke-width="5.5" stroke-linecap="round"/>' +
-              '<path d="' + bodyPath + '" fill="' + bodyMain + '"/>' +
-              windshield +
-              '<path d="' + seatPath + '" fill="#020617"/>' +
-              '<path d="M192 64 L184 54 L198 52" stroke="#1e293b" stroke-width="4" stroke-linecap="round" fill="none"/>' +
-              '<path d="M186 54 L179 42" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>' +
-              '<ellipse cx="176" cy="40" rx="6" ry="3.5" fill="#1e293b"/>' +
+              '<path d="M72 86 C82 76 108 75 136 82 L152 110 L182 110 L194 64 L208 70 C216 78 218 94 214 108 L188 120 L122 120 L78 102 Z" fill="' + color + '"/>' +
+              (isMaxi ? '<path d="M194 62 C202 44 212 36 220 38 L216 64 Z" fill="#334155" opacity="0.6"/>' : '') +
+              '<path d="M82 81 C100 75 124 76 144 84 L140 90 L82 86 Z" fill="#020617"/>' +
               '<path d="M210 78 L221 82 L218 92 L207 88 Z" fill="#fef08a"/>' +
-              '<path d="M72 86 L80 88 L78 96 L70 94 Z" fill="#ef4444"/>' +
               '</svg>'
             );
           }
 
           return (
             '<svg viewBox="0 0 320 170" class="w-full h-full max-w-[262px]" aria-hidden="true">' +
-            '<defs>' +
-            '<linearGradient id="' + gradBody + '" x1="0" y1="0" x2="0" y2="1">' +
-            '<stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/>' +
-            '</linearGradient>' +
-            '<linearGradient id="' + gradGlass + '" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/>' +
-            '</linearGradient>' +
-            '</defs>' +
-            '<ellipse cx="160" cy="143" rx="124" ry="10.5" fill="#0f172a" opacity="0.1"/>' +
-            '<path d="M44 124 L47 90 L66 60 C74 51 86 48 102 48 L194 48 C212 48 228 58 242 78 L272 88 C280 92 284 99 284 111 L284 123 C284 129 279 132 272 132 L54 132 C47 132 44 129 44 124 Z" fill="url(#' + gradBody + ')" stroke="#94a3b8" stroke-width="1.5"/>' +
-            '<path d="M62 93 Q168 85 266 96" stroke="' + accent + '" stroke-opacity="0.28" stroke-width="2.5" fill="none"/>' +
-            '<path d="M73 62 C79 56 88 55 100 55 L130 55 L130 83 L63 83 Z M138 55 L186 55 L186 83 L138 83 Z M194 55 L200 55 C212 55 222 63 233 83 L194 83 Z" fill="url(#' + gradGlass + ')"/>' +
-            '<path d="M264 96 L282 100 L281 110 L260 108 Z" fill="#fef08a" stroke="#eab308" stroke-width="0.9"/>' +
+            '<ellipse cx="160" cy="143" rx="122" ry="10.5" fill="#0f172a" opacity="0.1"/>' +
+            '<path d="M44 124 L47 90 L66 60 C74 51 86 48 102 48 L194 48 C212 48 228 58 242 78 L272 88 C280 92 284 99 284 111 L284 123 C284 129 279 132 272 132 L54 132 C47 132 44 129 44 124 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>' +
+            '<path d="M73 62 C79 56 88 55 100 55 L130 55 L130 83 L63 83 Z M138 55 L186 55 L186 83 L138 83 Z M194 55 L200 55 C212 55 222 63 233 83 L194 83 Z" fill="#1e293b"/>' +
+            '<path d="M264 96 L282 100 L281 110 L260 108 Z" fill="#fef08a"/>' +
             '<path d="M46 92 L58 92 L56 106 L45 105 Z" fill="#ef4444"/>' +
-            '<circle cx="96" cy="130" r="20" fill="#0f172a"/><circle cx="96" cy="130" r="11.5" fill="#e2e8f0"/><circle cx="96" cy="130" r="4" fill="#475569"/>' +
-            '<circle cx="236" cy="130" r="20" fill="#0f172a"/><circle cx="236" cy="130" r="11.5" fill="#e2e8f0"/><circle cx="236" cy="130" r="4" fill="#475569"/>' +
+            '<circle cx="96" cy="130" r="20" fill="#0f172a"/><circle cx="96" cy="130" r="11.5" fill="#e2e8f0"/>' +
+            '<circle cx="236" cy="130" r="20" fill="#0f172a"/><circle cx="236" cy="130" r="11.5" fill="#e2e8f0"/>' +
             '</svg>'
           );
         }
 
-        let currentFilter = 'semua';
-        let currentSearch = '';
-        let activeDetailVehicle = null;
-        let chatState = {
-          jenis: 'Mobil',
-          unit: 'Toyota Avanza New',
-          layanan: 'Lepas Kunci',
-        };
+        // State & Render Katalog Armada
+        var currentFilter = 'semua';
+        var currentQuery = '';
+        var activeDetailVehicle = null;
 
-        const catalogGrid = document.getElementById('catalog-grid');
-        const catalogEmpty = document.getElementById('catalog-empty');
-        const catalogSearchInput = document.getElementById('catalog-search-input');
-        const catalogSearchClear = document.getElementById('catalog-search-clear');
-        const catalogSearchForm = document.getElementById('catalog-search-form');
-        const catalogResetFilter = document.getElementById('catalog-reset-filter');
-
-        const countSemuaEl = document.getElementById('count-semua');
-        const countMobilEl = document.getElementById('count-mobil');
-        const countMotorEl = document.getElementById('count-motor');
-
-        if (countSemuaEl) countSemuaEl.textContent = String(FLEET_DATA.length);
-        if (countMobilEl) countMobilEl.textContent = String(FLEET_DATA.filter(function (v) { return v.type === 'mobil'; }).length);
-        if (countMotorEl) countMotorEl.textContent = String(FLEET_DATA.filter(function (v) { return v.type === 'motor'; }).length);
+        var catalogGrid = document.getElementById('catalog-grid');
+        var catalogEmpty = document.getElementById('catalog-empty');
+        var filterButtons = document.querySelectorAll('.catalog-filter-btn');
+        var searchInput = document.getElementById('catalog-search-input');
+        var searchClear = document.getElementById('catalog-search-clear');
+        var searchForm = document.getElementById('catalog-search-form');
+        var resetBtn = document.getElementById('catalog-reset-btn');
 
         function updateFilterTabStyles() {
-          document.querySelectorAll('.catalog-tab').forEach(function (tab) {
-            const tabFilter = tab.getAttribute('data-filter');
-            const isActive = tabFilter === currentFilter;
-            const badge = tab.querySelector('span:last-child');
-
-            tab.classList.toggle('bg-slate-900', isActive);
-            tab.classList.toggle('text-white', isActive);
-            tab.classList.toggle('shadow-sm', isActive);
-            tab.classList.toggle('text-slate-600', !isActive);
-
-            if (badge) {
-              badge.classList.toggle('bg-emerald-500', isActive);
-              badge.classList.toggle('text-slate-950', isActive);
-              badge.classList.toggle('font-bold', isActive);
-              badge.classList.toggle('bg-slate-300/80', !isActive);
-              badge.classList.toggle('text-slate-700', !isActive);
+          filterButtons.forEach(function (btn) {
+            var isActive = btn.getAttribute('data-filter') === currentFilter;
+            var badge = btn.querySelector('.filter-count');
+            if (isActive) {
+              btn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
+              btn.classList.remove('text-slate-600', 'hover:text-slate-900');
+              if (badge) {
+                badge.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold');
+                badge.classList.remove('bg-slate-300/70', 'text-slate-700');
+              }
+            } else {
+              btn.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+              btn.classList.add('text-slate-600', 'hover:text-slate-900');
+              if (badge) {
+                badge.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold');
+                badge.classList.add('bg-slate-300/70', 'text-slate-700');
+              }
             }
           });
         }
 
         function renderCatalog() {
-          if (!catalogGrid || !catalogEmpty) return;
-
-          const kw = currentSearch.trim().toLowerCase();
-          const filtered = FLEET_DATA.filter(function (item) {
-            const matchType = currentFilter === 'semua' || item.type === currentFilter;
-            const matchSearch =
+          if (!catalogGrid) return;
+          var kw = currentQuery.trim().toLowerCase();
+          var filtered = FLEET_DATA.filter(function (v) {
+            var matchType = currentFilter === 'semua' || v.type === currentFilter;
+            var matchKw =
               !kw ||
-              item.name.toLowerCase().includes(kw) ||
-              item.category.toLowerCase().includes(kw) ||
-              item.highlight.toLowerCase().includes(kw);
-            return matchType && matchSearch;
+              v.name.toLowerCase().indexOf(kw) !== -1 ||
+              v.category.toLowerCase().indexOf(kw) !== -1 ||
+              v.highlight.toLowerCase().indexOf(kw) !== -1;
+            return matchType && matchKw;
           });
 
           if (filtered.length === 0) {
             catalogGrid.innerHTML = '';
-            catalogGrid.classList.add('hidden');
-            catalogEmpty.classList.remove('hidden');
+            if (catalogEmpty) catalogEmpty.classList.remove('hidden');
             return;
           }
 
-          catalogEmpty.classList.add('hidden');
-          catalogGrid.classList.remove('hidden');
-
+          if (catalogEmpty) catalogEmpty.classList.add('hidden');
           catalogGrid.innerHTML = filtered
             .map(function (v) {
               return (
-                '<article class="group bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-300/80 transition-all duration-300 flex flex-col">' +
-                '<div data-open-detail="' + escapeHtml(v.id) + '" class="relative cursor-pointer border-b border-slate-100 bg-white">' +
-                '<div class="absolute top-3.5 left-3.5 z-10">' +
-                '<span class="inline-flex items-center text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80">' +
-                escapeHtml(v.category) +
-                '</span></div>' +
-                '<span class="absolute top-3.5 right-3.5 z-10 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">' +
-                escapeHtml(v.highlight) +
+                '<article class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col">' +
+                '<div data-open-detail="' + v.id + '" class="relative cursor-pointer bg-white h-48 p-5 flex items-center justify-center border-b border-slate-100">' +
+                '<span class="absolute top-3.5 left-3.5 text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">' +
+                v.category +
                 '</span>' +
-                '<div class="relative w-full h-48 px-5 py-4 flex items-center justify-center overflow-hidden">' +
-                '<div class="relative z-10 w-full h-full flex items-center justify-center transition-transform duration-500 group-hover:scale-105">' +
-                getVehicleVisualHtml(v) +
-                '</div></div></div>' +
+                '<span class="absolute top-3.5 right-3.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">' +
+                v.highlight +
+                '</span>' +
+                createVehicleVisualHtml(v) +
+                '</div>' +
                 '<div class="p-5 flex-1 flex flex-col">' +
-                '<div class="mb-3">' +
-                '<h3 data-open-detail="' + escapeHtml(v.id) + '" class="text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors cursor-pointer">' +
-                escapeHtml(v.name) +
+                '<h3 data-open-detail="' + v.id + '" class="text-lg font-bold text-slate-900 cursor-pointer hover:text-emerald-700">' +
+                v.name +
                 '</h3>' +
-                '<p class="text-sm text-slate-500 line-clamp-2 mt-1 leading-relaxed">' +
-                escapeHtml(v.description) +
-                '</p></div>' +
-                '<div class="flex flex-wrap items-center gap-2 mb-5 text-xs font-medium text-slate-600">' +
-                '<span class="inline-flex items-center bg-slate-50 border border-slate-200/70 px-2.5 py-1.5 rounded-lg">' +
-                escapeHtml(v.capacity) +
-                '</span>' +
-                '<span class="inline-flex items-center bg-slate-50 border border-slate-200/70 px-2.5 py-1.5 rounded-lg">' +
-                escapeHtml(v.transmission) +
-                '</span></div>' +
+                '<p class="text-sm text-slate-500 mt-1 mb-4 leading-relaxed">' +
+                v.description +
+                '</p>' +
+                '<div class="flex flex-wrap gap-2 mb-5 text-xs font-medium text-slate-600">' +
+                '<span class="bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">' + v.capacity + '</span>' +
+                '<span class="bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">' + v.transmission + '</span>' +
+                '</div>' +
                 '<div class="mt-auto grid grid-cols-5 gap-2">' +
-                '<button type="button" data-open-detail="' + escapeHtml(v.id) + '" class="col-span-2 py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors">Detail</button>' +
-                '<button type="button" data-book-unit="' + escapeHtml(v.id) + '" class="col-span-3 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-all">Pesan Unit</button>' +
-                '</div></div></article>'
+                '<button type="button" data-open-detail="' + v.id + '" class="col-span-2 py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold">Detail</button>' +
+                '<button type="button" data-open-chat="' + v.id + '" class="col-span-3 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Pesan Unit</button>' +
+                '</div>' +
+                '</div>' +
+                '</article>'
               );
             })
             .join('');
         }
 
-        document.querySelectorAll('.catalog-tab').forEach(function (tab) {
-          tab.addEventListener('click', function () {
-            currentFilter = tab.getAttribute('data-filter') || 'semua';
+        filterButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            currentFilter = btn.getAttribute('data-filter') || 'semua';
             updateFilterTabStyles();
             renderCatalog();
           });
         });
 
-        if (catalogSearchInput) {
-          catalogSearchInput.addEventListener('input', function () {
-            currentSearch = catalogSearchInput.value || '';
-            if (catalogSearchClear) {
-              catalogSearchClear.classList.toggle('hidden', currentSearch.length === 0);
-            }
+        if (searchInput) {
+          searchInput.addEventListener('input', function () {
+            currentQuery = searchInput.value;
+            if (searchClear) searchClear.classList.toggle('hidden', !currentQuery);
             renderCatalog();
           });
         }
 
-        if (catalogSearchForm) {
-          catalogSearchForm.addEventListener('submit', function (e) {
+        if (searchForm) {
+          searchForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            if (catalogSearchInput) catalogSearchInput.blur();
+            if (searchInput) searchInput.blur();
           });
         }
 
-        if (catalogSearchClear) {
-          catalogSearchClear.addEventListener('click', function () {
-            currentSearch = '';
-            if (catalogSearchInput) catalogSearchInput.value = '';
-            catalogSearchClear.classList.add('hidden');
+        if (searchClear) {
+          searchClear.addEventListener('click', function () {
+            currentQuery = '';
+            if (searchInput) searchInput.value = '';
+            searchClear.classList.add('hidden');
             renderCatalog();
           });
         }
 
-        if (catalogResetFilter) {
-          catalogResetFilter.addEventListener('click', function () {
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
             currentFilter = 'semua';
-            currentSearch = '';
-            if (catalogSearchInput) catalogSearchInput.value = '';
-            if (catalogSearchClear) catalogSearchClear.classList.add('hidden');
+            currentQuery = '';
+            if (searchInput) searchInput.value = '';
+            if (searchClear) searchClear.classList.add('hidden');
             updateFilterTabStyles();
             renderCatalog();
           });
         }
 
-        /**
-         * 10. MODAL DETAIL UNIT & MODAL KIRIM PESAN CEPAT WHATSAPP
-         */
-        const detailModal = document.getElementById('vehicle-detail-modal');
-        const detailCard = document.getElementById('vehicle-detail-card');
-        const detailCloseBtn = document.getElementById('detail-close-btn');
-        const detailVisual = document.getElementById('detail-visual');
-        const detailCategory = document.getElementById('detail-category');
-        const detailHighlight = document.getElementById('detail-highlight');
-        const detailName = document.getElementById('detail-name');
-        const detailDesc = document.getElementById('detail-desc');
-        const detailCapacity = document.getElementById('detail-capacity');
-        const detailTransmission = document.getElementById('detail-transmission');
-        const detailFeatures = document.getElementById('detail-features');
-        const detailBookBtn = document.getElementById('detail-book-btn');
+        // Modal Detail Unit
+        var detailModal = document.getElementById('detail-modal');
+        var closeDetailBtn = document.getElementById('close-detail-modal');
+        var detailBookBtn = document.getElementById('detail-book-btn');
 
-        const chatModal = document.getElementById('quick-chat-modal');
-        const chatCard = document.getElementById('quick-chat-card');
-        const chatCloseBtn = document.getElementById('chat-close-btn');
-        const chatForm = document.getElementById('quick-chat-form');
-        const chatNamaInput = document.getElementById('chat-nama');
-        const chatUnitSelect = document.getElementById('chat-unit');
-        const chatLayananGroup = document.getElementById('chat-layanan-group');
-        const chatCatatanInput = document.getElementById('chat-catatan');
-
-        function updateBodyModalLock() {
-          const detailOpen = detailModal && !detailModal.classList.contains('hidden');
-          const chatOpen = chatModal && !chatModal.classList.contains('hidden');
-          document.body.style.overflow = detailOpen || chatOpen ? 'hidden' : '';
-        }
-
-        function openDetailModal(vehicle) {
-          if (!detailModal || !vehicle) return;
-          activeDetailVehicle = vehicle;
-          if (detailVisual) detailVisual.innerHTML = getVehicleVisualHtml(vehicle);
-          if (detailCategory) detailCategory.textContent = vehicle.category;
-          if (detailHighlight) detailHighlight.textContent = vehicle.highlight;
-          if (detailName) detailName.textContent = vehicle.name;
-          if (detailDesc) detailDesc.textContent = vehicle.description;
-          if (detailCapacity) detailCapacity.textContent = vehicle.capacity;
-          if (detailTransmission) detailTransmission.textContent = vehicle.transmission;
-          if (detailFeatures) {
-            detailFeatures.innerHTML = vehicle.features
-              .map(function (feat) {
-                return (
-                  '<div class="flex items-center gap-2 text-sm text-slate-700">' +
-                  '<span class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[10px] font-bold shrink-0">✓</span>' +
-                  '<span>' + escapeHtml(feat) + '</span></div>'
-                );
-              })
-              .join('');
-          }
+        function openDetailModal(vehicleId) {
+          var v = FLEET_DATA.find(function (item) {
+            return item.id === vehicleId;
+          });
+          if (!v || !detailModal) return;
+          activeDetailVehicle = v;
+          document.getElementById('detail-visual').innerHTML = createVehicleVisualHtml(v);
+          document.getElementById('detail-category').textContent = v.category;
+          document.getElementById('detail-highlight').textContent = v.highlight;
+          document.getElementById('detail-name').textContent = v.name;
+          document.getElementById('detail-desc').textContent = v.description;
+          document.getElementById('detail-capacity').textContent = v.capacity;
+          document.getElementById('detail-transmission').textContent = v.transmission;
+          document.getElementById('detail-features').innerHTML = v.features
+            .map(function (f) {
+              return '<div class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span><span>' + f + '</span></div>';
+            })
+            .join('');
           detailModal.classList.remove('hidden');
-          updateBodyModalLock();
+          document.body.style.overflow = 'hidden';
         }
 
         function closeDetailModal() {
           if (!detailModal) return;
           detailModal.classList.add('hidden');
-          activeDetailVehicle = null;
-          updateBodyModalLock();
+          document.body.style.overflow = '';
         }
 
-        function syncChatFormOptions() {
-          const jenisLower = chatState.jenis.toLowerCase();
-
-          document.querySelectorAll('.chat-jenis-btn').forEach(function (btn) {
-            const active = btn.getAttribute('data-chat-jenis') === chatState.jenis;
-            btn.classList.toggle('bg-slate-900', active);
-            btn.classList.toggle('text-white', active);
-            btn.classList.toggle('border-slate-900', active);
-            btn.classList.toggle('bg-white', !active);
-            btn.classList.toggle('text-slate-700', !active);
-            btn.classList.toggle('border-slate-200', !active);
+        if (closeDetailBtn) closeDetailBtn.addEventListener('click', closeDetailModal);
+        if (detailModal) {
+          detailModal.addEventListener('click', function (e) {
+            if (e.target === detailModal) closeDetailModal();
           });
+        }
 
-          if (chatUnitSelect) {
-            const units = FLEET_DATA.filter(function (v) { return v.type === jenisLower; });
-            const optionsHtml =
-              '<option value="Bebas / Minta Rekomendasi Admin">Bebas / Minta Rekomendasi Admin</option>' +
-              units
-                .map(function (u) {
-                  return (
-                    '<option value="' + escapeHtml(u.name) + '">' +
-                    escapeHtml(u.name + ' (' + u.category + ')') +
-                    '</option>'
-                  );
-                })
-                .join('');
-            chatUnitSelect.innerHTML = optionsHtml;
+        // Modal Form Pesan Cepat WhatsApp
+        var chatModal = document.getElementById('chat-modal');
+        var closeChatBtn = document.getElementById('close-chat-modal');
+        var openQuickChatBtn = document.getElementById('open-quick-chat-btn');
+        var chatForm = document.getElementById('quick-chat-form');
+        var chatJenis = document.getElementById('chat-jenis');
+        var chatUnit = document.getElementById('chat-unit');
+        var chatLayanan = document.getElementById('chat-layanan');
 
-            const hasUnit = units.some(function (u) { return u.name === chatState.unit; });
-            if (!hasUnit && chatState.unit !== 'Bebas / Minta Rekomendasi Admin') {
-              chatState.unit = units.length > 0 ? units[0].name : 'Bebas / Minta Rekomendasi Admin';
-            }
-            chatUnitSelect.value = chatState.unit;
-          }
-
-          if (chatLayananGroup) {
-            const layananList =
-              chatState.jenis === 'Mobil'
-                ? ['Lepas Kunci', 'Dengan Sopir']
-                : ['Sewa Harian', 'Sewa Mingguan'];
-
-            if (layananList.indexOf(chatState.layanan) === -1) {
-              chatState.layanan = layananList[0];
-            }
-
-            chatLayananGroup.innerHTML = layananList
-              .map(function (opsi) {
-                const active = opsi === chatState.layanan;
-                const cls = active
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-500'
-                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
-                return (
-                  '<button type="button" data-chat-layanan="' + escapeHtml(opsi) + '" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all ' +
-                  cls + '">' + escapeHtml(opsi) + '</button>'
-                );
+        function syncChatFormOptions(preselectUnit) {
+          if (!chatJenis || !chatUnit || !chatLayanan) return;
+          var typeKey = chatJenis.value.toLowerCase();
+          var units = FLEET_DATA.filter(function (v) {
+            return v.type === typeKey;
+          });
+          chatUnit.innerHTML =
+            '<option value="Bebas / Minta Rekomendasi Admin">Bebas / Minta Rekomendasi Admin</option>' +
+            units
+              .map(function (v) {
+                return '<option value="' + v.name + '">' + v.name + ' (' + v.category + ')</option>';
               })
               .join('');
+
+          if (preselectUnit) {
+            chatUnit.value = preselectUnit;
           }
+
+          var layananList =
+            typeKey === 'mobil'
+              ? ['Lepas Kunci', 'Dengan Sopir']
+              : ['Sewa Harian', 'Sewa Mingguan'];
+          chatLayanan.innerHTML = layananList
+            .map(function (opt) {
+              return '<option value="' + opt + '">' + opt + '</option>';
+            })
+            .join('');
         }
 
         function openChatModal(vehicle) {
           closeDetailModal();
+          if (!chatModal) return;
           if (vehicle) {
-            chatState.jenis = vehicle.type === 'mobil' ? 'Mobil' : 'Motor';
-            chatState.unit = vehicle.name;
-            chatState.layanan = vehicle.type === 'mobil' ? 'Lepas Kunci' : 'Sewa Harian';
+            chatJenis.value = vehicle.type === 'mobil' ? 'Mobil' : 'Motor';
+            syncChatFormOptions(vehicle.name);
+          } else {
+            syncChatFormOptions();
           }
-          syncChatFormOptions();
-          if (chatModal) chatModal.classList.remove('hidden');
-          updateBodyModalLock();
+          chatModal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
         }
 
         function closeChatModal() {
           if (!chatModal) return;
           chatModal.classList.add('hidden');
-          updateBodyModalLock();
+          document.body.style.overflow = '';
         }
 
-        if (catalogGrid) {
-          catalogGrid.addEventListener('click', function (e) {
-            const bookBtn = e.target.closest('[data-book-unit]');
-            if (bookBtn) {
-              const id = bookBtn.getAttribute('data-book-unit');
-              const found = FLEET_DATA.find(function (v) { return v.id === id; });
-              if (found) openChatModal(found);
-              return;
-            }
-
-            const detailTrigger = e.target.closest('[data-open-detail]');
-            if (detailTrigger) {
-              const id = detailTrigger.getAttribute('data-open-detail');
-              const found = FLEET_DATA.find(function (v) { return v.id === id; });
-              if (found) openDetailModal(found);
-            }
+        if (chatJenis) {
+          chatJenis.addEventListener('change', function () {
+            syncChatFormOptions();
           });
         }
-
-        if (detailCloseBtn) detailCloseBtn.addEventListener('click', closeDetailModal);
-        if (detailModal) {
-          detailModal.addEventListener('click', function (e) {
-            if (detailCard && !detailCard.contains(e.target)) closeDetailModal();
+        if (closeChatBtn) closeChatBtn.addEventListener('click', closeChatModal);
+        if (openQuickChatBtn) {
+          openQuickChatBtn.addEventListener('click', function () {
+            openChatModal(null);
+          });
+        }
+        if (chatModal) {
+          chatModal.addEventListener('click', function (e) {
+            if (e.target === chatModal) closeChatModal();
           });
         }
         if (detailBookBtn) {
           detailBookBtn.addEventListener('click', function () {
-            if (activeDetailVehicle) openChatModal(activeDetailVehicle);
+            openChatModal(activeDetailVehicle);
           });
         }
 
-        const catalogFloatingChatBtn = document.getElementById('catalog-floating-chat-btn');
-        if (catalogFloatingChatBtn) catalogFloatingChatBtn.addEventListener('click', function () { openChatModal(); });
-
-        if (chatCloseBtn) chatCloseBtn.addEventListener('click', closeChatModal);
-        if (chatModal) {
-          chatModal.addEventListener('click', function (e) {
-            if (chatCard && !chatCard.contains(e.target)) closeChatModal();
-          });
-        }
-
-        document.querySelectorAll('.chat-jenis-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            chatState.jenis = btn.getAttribute('data-chat-jenis') || 'Mobil';
-            syncChatFormOptions();
-          });
-        });
-
-        if (chatUnitSelect) {
-          chatUnitSelect.addEventListener('change', function () {
-            chatState.unit = chatUnitSelect.value;
-          });
-        }
-
-        if (chatLayananGroup) {
-          chatLayananGroup.addEventListener('click', function (e) {
-            const btn = e.target.closest('[data-chat-layanan]');
-            if (!btn) return;
-            chatState.layanan = btn.getAttribute('data-chat-layanan') || chatState.layanan;
-            syncChatFormOptions();
+        // Delegasi klik kartu katalog
+        if (catalogGrid) {
+          catalogGrid.addEventListener('click', function (e) {
+            var detailTrigger = e.target.closest('[data-open-detail]');
+            if (detailTrigger) {
+              openDetailModal(detailTrigger.getAttribute('data-open-detail'));
+              return;
+            }
+            var chatTrigger = e.target.closest('[data-open-chat]');
+            if (chatTrigger) {
+              var v = FLEET_DATA.find(function (item) {
+                return item.id === chatTrigger.getAttribute('data-open-chat');
+              });
+              openChatModal(v || null);
+            }
           });
         }
 
         if (chatForm) {
           chatForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            const nama = chatNamaInput ? chatNamaInput.value.trim() : '';
-            const catatan = chatCatatanInput ? chatCatatanInput.value.trim() : '';
-            const lines = [
-              'Halo admin *' + COMPANY_CONFIG.name + '*, saya ingin menanyakan info sewa kendaraan:',
+            var nama = (document.getElementById('chat-nama').value || '').trim() || '-';
+            var catatan = (document.getElementById('chat-catatan').value || '').trim();
+            var lines = [
+              'Halo admin *' + COMPANY.name + '*, saya ingin menanyakan info sewa kendaraan:',
               '',
-              '• *Nama:* ' + (nama || '-'),
-              '• *Kategori:* ' + chatState.jenis,
-              '• *Unit Diminati:* ' + chatState.unit,
-              '• *Pilihan Layanan:* ' + chatState.layanan,
+              '• *Nama:* ' + nama,
+              '• *Kategori:* ' + chatJenis.value,
+              '• *Unit Diminati:* ' + chatUnit.value,
+              '• *Pilihan Layanan:* ' + chatLayanan.value,
             ];
             if (catatan) {
               lines.push('• *Rencana Jadwal / Catatan:* ' + catatan);
             }
             lines.push('', 'Mohon info ketersediaan dan tarifnya ya. Terima kasih.');
-
             window.open(buildWaUrl(lines.join('\n')), '_blank', 'noopener,noreferrer');
             closeChatModal();
           });
         }
 
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') {
-            closeDetailModal();
-            closeChatModal();
-          }
-        });
+        // =================================================================
+        // ROUTING HALAMAN (?halaman=armada <-> Profil) DENGAN LOADING
+        // =================================================================
+        var profileView = document.getElementById('profile-view');
+        var catalogView = document.getElementById('catalog-view');
+        var routeLoader = document.getElementById('route-loader');
+        var routeLoaderText = document.getElementById('route-loader-text');
+        var backToProfileBtn = document.getElementById('back-to-profile-btn');
+        var isHttpOrigin =
+          window.location.protocol === 'http:' || window.location.protocol === 'https:';
 
-        /**
-         * 11. ROUTING HALAMAN TERINTEGRASI (PROFIL <-> KATALOG ARMADA)
-         * Di browser web (Chrome / Vercel), klik Katalog Armada memuat halaman penuh `?halaman=armada`
-         * sehingga tombol Back Chrome kembali mulus ke Profil.
-         */
-        let savedProfileScrollY = 0;
-        let cameFromProfile = false;
-        let wasInCatalog = false;
-
-        document.querySelectorAll('[data-open-catalog="true"]').forEach(function (link) {
-          link.addEventListener('click', function (e) {
-            setMobileMenu(false);
-
-            if (canUseRealPageLoad) {
-              showPageLoader();
-              return;
+        function readRouteFromUrl() {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            if (params.get('halaman') === 'armada' || window.location.hash === '#armada') {
+              return 'armada';
             }
-
-            e.preventDefault();
-            savedProfileScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-            cameFromProfile = true;
-            showPageLoader();
-            setTimeout(function () {
-              window.location.hash = '#katalog-armada';
-              hidePageLoader();
-            }, 220);
-          });
-        });
-
-        function goBackToProfile() {
-          if (canUseRealPageLoad) {
-            showPageLoader();
-            let sameOriginReferrer = false;
-            try {
-              sameOriginReferrer =
-                Boolean(document.referrer) &&
-                new URL(document.referrer).origin === window.location.origin;
-            } catch (err) {
-              sameOriginReferrer = false;
-            }
-
-            if (sameOriginReferrer && window.history.length > 1) {
-              window.history.back();
-            } else {
-              window.location.href = window.location.pathname || '/';
-            }
-            return;
-          }
-
-          showPageLoader();
-          setTimeout(function () {
-            if (cameFromProfile && window.history.length > 1) {
-              cameFromProfile = false;
-              window.history.back();
-            } else {
-              window.location.hash = '#tentang';
-            }
-            hidePageLoader();
-          }, 180);
+          } catch (e) {}
+          return 'profil';
         }
 
-        const catalogBackBtn = document.getElementById('catalog-back-btn');
-        if (catalogBackBtn) catalogBackBtn.addEventListener('click', goBackToProfile);
+        var activeRouteView = readRouteFromUrl();
 
-        const catalogFooterBackBtn = document.getElementById('catalog-footer-back-btn');
-        if (catalogFooterBackBtn) catalogFooterBackBtn.addEventListener('click', goBackToProfile);
+        function isCatalogActive() {
+          return activeRouteView === 'armada';
+        }
+
+        function hideRouteLoader() {
+          if (routeLoader) routeLoader.classList.remove('active');
+        }
 
         function syncRouteView() {
-          const catalogNow = isCatalogActive();
-          document.documentElement.classList.toggle('is-catalog-route', catalogNow);
-          hidePageLoader();
+          closeDetailModal();
+          closeChatModal();
+          setMobileMenu(false);
 
-          if (catalogNow) {
-            if (!wasInCatalog && !cameFromProfile) {
-              savedProfileScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-            }
-            setMobileMenu(false);
-            if (viewProfile) viewProfile.classList.add('hidden');
-            if (viewCatalog) viewCatalog.classList.remove('hidden');
+          var inCatalog = isCatalogActive();
+          if (inCatalog) {
+            if (profileView) profileView.classList.add('hidden');
+            if (catalogView) catalogView.classList.remove('hidden');
             document.body.classList.add('catalog-mode');
-            document.title = 'Katalog Armada — ' + COMPANY_CONFIG.name;
-            window.scrollTo({ top: 0, behavior: 'auto' });
-            wasInCatalog = true;
+            document.title = 'Katalog Armada — Marta Trans Majalengka';
+            if (scrollProgressEl) scrollProgressEl.style.display = 'none';
+            window.scrollTo(0, 0);
           } else {
-            closeDetailModal();
-            closeChatModal();
-            if (viewCatalog) viewCatalog.classList.add('hidden');
-            if (viewProfile) viewProfile.classList.remove('hidden');
+            if (catalogView) catalogView.classList.add('hidden');
+            if (profileView) profileView.classList.remove('hidden');
             document.body.classList.remove('catalog-mode');
-            document.title = COMPANY_CONFIG.name + ' — Profil Perusahaan & Rental Kendaraan Majalengka';
-
-            if (wasInCatalog) {
-              wasInCatalog = false;
-              const hashId = (window.location.hash || '').replace('#', '');
-              const targetSection = hashId ? document.getElementById(hashId) : null;
-              if (targetSection) {
-                targetSection.scrollIntoView({ behavior: 'auto', block: 'start' });
-              } else {
-                window.scrollTo({ top: savedProfileScrollY, behavior: 'auto' });
-              }
+            document.title = 'Marta Trans — Rental Mobil & Motor Majalengka';
+            if (scrollProgressEl) scrollProgressEl.style.display = 'block';
+            if (!window.location.hash || window.location.hash === '#armada') {
+              window.scrollTo(0, 0);
             }
             handleScroll();
           }
         }
 
-        window.addEventListener('pageshow', hidePageLoader);
-        window.addEventListener('hashchange', syncRouteView);
+        function switchRouteWithLoader(targetView, labelText) {
+          if (routeLoader) {
+            if (routeLoaderText) routeLoaderText.textContent = labelText || 'Memuat Halaman...';
+            routeLoader.classList.add('active');
+          }
 
-        // Inisialisasi awal katalog dan route
+          setTimeout(function () {
+            activeRouteView = targetView;
+
+            try {
+              if (targetView === 'armada') {
+                if (isHttpOrigin && history.pushState) {
+                  history.pushState({ view: 'armada' }, '', '?halaman=armada');
+                } else {
+                  window.location.hash = 'armada';
+                }
+              } else {
+                if (isHttpOrigin && history.pushState) {
+                  var cleanPath = window.location.pathname || './';
+                  history.pushState({ view: 'profil' }, '', cleanPath);
+                } else if (window.location.hash === '#armada') {
+                  window.location.hash = '';
+                }
+              }
+            } catch (e) {}
+
+            syncRouteView();
+            setTimeout(hideRouteLoader, 120);
+          }, 260);
+        }
+
+        document.querySelectorAll('.catalog-nav-link').forEach(function (link) {
+          link.addEventListener('click', function (e) {
+            e.preventDefault();
+            switchRouteWithLoader('armada', 'Membuka Katalog Armada...');
+          });
+        });
+
+        if (backToProfileBtn) {
+          backToProfileBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            switchRouteWithLoader('profil', 'Kembali ke Profil Marta Trans...');
+          });
+        }
+
+        window.addEventListener('popstate', function () {
+          activeRouteView = readRouteFromUrl();
+          syncRouteView();
+          hideRouteLoader();
+        });
+
+        window.addEventListener('hashchange', function () {
+          var urlView = readRouteFromUrl();
+          if (urlView !== activeRouteView) {
+            activeRouteView = urlView;
+            syncRouteView();
+            hideRouteLoader();
+          }
+        });
+
+        window.addEventListener('pageshow', hideRouteLoader);
+
+        // =================================================================
+        // ANIMASI PEMBUKA EDITORIAL + JUDUL HERO MENYALA KATA DEMI KATA
+        // =================================================================
+        var introCurtain = document.getElementById('intro-curtain');
+        var heroWords = Array.prototype.slice.call(document.querySelectorAll('.hero-word'));
+
+        function animateHeroWords() {
+          heroWords.forEach(function (wordEl, index) {
+            setTimeout(function () {
+              wordEl.classList.add('is-lit');
+            }, 140 + index * 115);
+          });
+        }
+
+        function finishIntro() {
+          document.documentElement.classList.add('hero-entered');
+          animateHeroWords();
+          if (!introCurtain) return;
+          introCurtain.classList.add('is-done');
+          setTimeout(function () {
+            introCurtain.classList.add('hidden');
+          }, 720);
+        }
+
+        if (isCatalogActive()) {
+          if (introCurtain) introCurtain.classList.add('hidden');
+          document.documentElement.classList.add('hero-entered');
+          heroWords.forEach(function (wordEl) {
+            wordEl.classList.add('is-lit');
+          });
+        } else {
+          setTimeout(finishIntro, 680);
+        }
+
+        // Inisialisasi awal
         updateFilterTabStyles();
         renderCatalog();
         syncChatFormOptions();
         syncRouteView();
         handleScroll();
       } catch (err) {
-        document.documentElement.classList.remove('js-animate');
+        document.documentElement.classList.remove('js-animate', 'has-intro');
+        document.documentElement.classList.add('hero-entered');
+        var curtainFallback = document.getElementById('intro-curtain');
+        if (curtainFallback) curtainFallback.classList.add('hidden');
         console.error('Terjadi kendala inisialisasi halaman:', err);
       }
     })();
   </script>
 </body>
 </html>
+```
